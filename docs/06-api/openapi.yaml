@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: 企业培训系统 API
+  version: 1.0.0
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        code: { type: string, example: "0" }
+        message: { type: string, example: success }
+        data: { type: object }
+        requestId: { type: string }
+        timestamp: { type: string }
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 登录
+      security: []
+      responses:
+        '200': { description: OK }
+  /auth/current-user:
+    get:
+      tags: [Auth]
+      summary: 当前用户
+      responses:
+        '200': { description: OK }
+  /admin/workflow/instances:
+    post:
+      tags: [Workflow]
+      summary: 发起流程
+      responses:
+        '200': { description: OK }
+  /admin/workflow/tasks/todo:
+    get:
+      tags: [Workflow]
+      summary: 我的待办
+      responses:
+        '200': { description: OK }
+  /admin/scorm/packages:
+    post:
+      tags: [SCORM]
+      summary: 上传解析 SCORM 包
+      responses:
+        '200': { description: OK }
+  /learner/scorm/runtime/commit:
+    post:
+      tags: [SCORM]
+      summary: SCORM Commit
+      responses:
+        '200': { description: OK }
+  /learner/learning/progress/heartbeat:
+    post:
+      tags: [Learning]
+      summary: 学习心跳
+      responses:
+        '200': { description: OK }
+  /learner/exams/{examId}/precheck:
+    post:
+      tags: [Exam, Proctoring]
+      summary: 考试设备预检
+      parameters:
+        - { name: examId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /learner/exams/{examId}/face-verify:
+    post:
+      tags: [Proctoring]
+      summary: 人脸核验
+      parameters:
+        - { name: examId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /learner/exam-attempts/{attemptId}/answers:
+    post:
+      tags: [Exam]
+      summary: 保存答案
+      parameters:
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /learner/exam-attempts/{attemptId}/proctor-events:
+    post:
+      tags: [Proctoring]
+      summary: 上报监考事件
+      parameters:
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }

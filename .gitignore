@@ -1,0 +1,47 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Logs and local runtime files
+*.log
+logs/
+*.pid
+*.seed
+*.local
+
+# Java / Maven build outputs
+target/
+**/target/
+*.class
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+
+# Node / frontend build outputs
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.nuxt/
+**/.nuxt/
+.output/
+**/.output/
+.vite/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local environment overrides
+.env.local
+.env.*.local
+
+# Temporary files
+tmp/
+temp/
+*.tmp
