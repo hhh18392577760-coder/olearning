@@ -12,6 +12,25 @@
         <result column="mobile_psw" jdbcType="VARCHAR" property="mobilePsw"/>
         <result column="real_name" jdbcType="VARCHAR" property="realName"/>
         <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        <result column="username" jdbcType="VARCHAR" property="username"/>
+        <result column="employee_no" jdbcType="VARCHAR" property="employeeNo"/>
+        <result column="password_hash" jdbcType="VARCHAR" property="passwordHash"/>
+        <result column="email" jdbcType="VARCHAR" property="email"/>
+        <result column="dept_id" jdbcType="BIGINT" property="deptId"/>
+        <result column="dept_name" jdbcType="VARCHAR" property="deptName"/>
+        <result column="post_id" jdbcType="BIGINT" property="postId"/>
+        <result column="post_name" jdbcType="VARCHAR" property="postName"/>
+        <result column="grade_id" jdbcType="BIGINT" property="gradeId"/>
+        <result column="grade_name" jdbcType="VARCHAR" property="gradeName"/>
+        <result column="avatar_file_id" jdbcType="BIGINT" property="avatarFileId"/>
+        <result column="user_type" jdbcType="VARCHAR" property="userType"/>
+        <result column="status" jdbcType="VARCHAR" property="status"/>
+        <result column="first_login" jdbcType="TINYINT" property="firstLogin"/>
+        <result column="password_updated_at" jdbcType="TIMESTAMP" property="passwordUpdatedAt"/>
+        <result column="locked_until" jdbcType="TIMESTAMP" property="lockedUntil"/>
+        <result column="last_login_at" jdbcType="TIMESTAMP" property="lastLoginAt"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
     </resultMap>
     <sql id="Example_Where_Clause">
         <where>
@@ -73,8 +92,104 @@
     </sql>
     <sql id="Base_Column_List">
         id, gmt_create, gmt_modified, status_id, sort, mobile, mobile_salt, mobile_psw, real_name,
-    remark
+        remark, username, employee_no, password_hash, email, dept_id, post_id, grade_id, avatar_file_id,
+        user_type, status, first_login, password_updated_at, locked_until, last_login_at, created_at, updated_at
     </sql>
+    <sql id="Enterprise_Where_Clause">
+        <where>
+            <if test="req.keyword != null and req.keyword != ''">
+                and (
+                    su.username like concat('%', #{req.keyword,jdbcType=VARCHAR}, '%')
+                    or su.employee_no like concat('%', #{req.keyword,jdbcType=VARCHAR}, '%')
+                    or su.real_name like concat('%', #{req.keyword,jdbcType=VARCHAR}, '%')
+                    or su.mobile like concat('%', #{req.keyword,jdbcType=VARCHAR}, '%')
+                )
+            </if>
+            <if test="req.mobile != null and req.mobile != ''">
+                and su.mobile = #{req.mobile,jdbcType=VARCHAR}
+            </if>
+            <if test="req.username != null and req.username != ''">
+                and su.username = #{req.username,jdbcType=VARCHAR}
+            </if>
+            <if test="req.employeeNo != null and req.employeeNo != ''">
+                and su.employee_no = #{req.employeeNo,jdbcType=VARCHAR}
+            </if>
+            <if test="req.realName != null and req.realName != ''">
+                and su.real_name like concat('%', #{req.realName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="req.deptId != null">
+                and su.dept_id = #{req.deptId,jdbcType=BIGINT}
+            </if>
+            <if test="req.postId != null">
+                and su.post_id = #{req.postId,jdbcType=BIGINT}
+            </if>
+            <if test="req.gradeId != null">
+                and su.grade_id = #{req.gradeId,jdbcType=BIGINT}
+            </if>
+            <if test="req.status != null and req.status != ''">
+                and su.status = #{req.status,jdbcType=VARCHAR}
+            </if>
+            <if test="req.statusId != null">
+                and su.status_id = #{req.statusId,jdbcType=TINYINT}
+            </if>
+            <if test="req.roleId != null">
+                and sru.role_id = #{req.roleId,jdbcType=BIGINT}
+            </if>
+            <if test="req.dataScopeType == 'DEPT_SET'">
+                <choose>
+                    <when test="req.dataScopeDeptIds != null and req.dataScopeDeptIds.size() > 0">
+                        and su.dept_id in
+                        <foreach collection="req.dataScopeDeptIds" item="deptId" open="(" separator="," close=")">
+                            #{deptId,jdbcType=BIGINT}
+                        </foreach>
+                    </when>
+                    <otherwise>
+                        and 1 = 0
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="req.dataScopeType == 'SELF'">
+                and su.id = #{req.currentUserId,jdbcType=BIGINT}
+            </if>
+        </where>
+    </sql>
+    <select id="countEnterprisePage" resultType="java.lang.Integer">
+        select count(distinct su.id)
+        from sys_user su
+        left join sys_role_user sru on sru.user_id = su.id
+        <include refid="Enterprise_Where_Clause"/>
+    </select>
+    <select id="selectEnterprisePage" resultMap="BaseResultMap">
+        select distinct
+            su.id, su.gmt_create, su.gmt_modified, su.status_id, su.sort, su.mobile, su.mobile_salt,
+            su.mobile_psw, su.real_name, su.remark, su.username, su.employee_no, su.password_hash,
+            su.email, su.dept_id, sd.dept_name, su.post_id, sp.post_name, su.grade_id, sg.grade_name,
+            su.avatar_file_id, su.user_type, su.status, su.first_login, su.password_updated_at,
+            su.locked_until, su.last_login_at, su.created_at, su.updated_at
+        from sys_user su
+        left join sys_dept sd on sd.id = su.dept_id
+        left join sys_post sp on sp.id = su.post_id
+        left join sys_grade sg on sg.id = su.grade_id
+        left join sys_role_user sru on sru.user_id = su.id
+        <include refid="Enterprise_Where_Clause"/>
+        order by coalesce(su.sort, 0) asc, su.id desc
+        limit #{limitStart}, #{pageSize}
+    </select>
+    <select id="selectEnterpriseList" resultMap="BaseResultMap">
+        select distinct
+            su.id, su.gmt_create, su.gmt_modified, su.status_id, su.sort, su.mobile, su.mobile_salt,
+            su.mobile_psw, su.real_name, su.remark, su.username, su.employee_no, su.password_hash,
+            su.email, su.dept_id, sd.dept_name, su.post_id, sp.post_name, su.grade_id, sg.grade_name,
+            su.avatar_file_id, su.user_type, su.status, su.first_login, su.password_updated_at,
+            su.locked_until, su.last_login_at, su.created_at, su.updated_at
+        from sys_user su
+        left join sys_dept sd on sd.id = su.dept_id
+        left join sys_post sp on sp.id = su.post_id
+        left join sys_grade sg on sg.id = su.grade_id
+        left join sys_role_user sru on sru.user_id = su.id
+        <include refid="Enterprise_Where_Clause"/>
+        order by coalesce(su.sort, 0) asc, su.id desc
+    </select>
     <select id="selectByExample" parameterType="com.roncoo.education.system.dao.impl.mapper.entity.SysUserExample" resultMap="BaseResultMap">
         select
         <if test="distinct">
@@ -97,6 +212,35 @@
         <include refid="Base_Column_List"/>
         from sys_user
         where id = #{id,jdbcType=BIGINT}
+    </select>
+    <sql id="Exclude_Id_Clause">
+        <if test="excludeId != null">
+            and id != #{excludeId,jdbcType=BIGINT}
+        </if>
+    </sql>
+    <select id="countByMobile" resultType="java.lang.Integer">
+        select count(1)
+        from sys_user
+        where mobile = #{mobile,jdbcType=VARCHAR}
+        <include refid="Exclude_Id_Clause"/>
+    </select>
+    <select id="countByUsername" resultType="java.lang.Integer">
+        select count(1)
+        from sys_user
+        where username = #{username,jdbcType=VARCHAR}
+        <include refid="Exclude_Id_Clause"/>
+    </select>
+    <select id="countByEmployeeNo" resultType="java.lang.Integer">
+        select count(1)
+        from sys_user
+        where employee_no = #{employeeNo,jdbcType=VARCHAR}
+        <include refid="Exclude_Id_Clause"/>
+    </select>
+    <select id="countByEmail" resultType="java.lang.Integer">
+        select count(1)
+        from sys_user
+        where email = #{email,jdbcType=VARCHAR}
+        <include refid="Exclude_Id_Clause"/>
     </select>
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete
@@ -152,6 +296,54 @@
             <if test="remark != null">
                 remark,
             </if>
+            <if test="username != null">
+                username,
+            </if>
+            <if test="employeeNo != null">
+                employee_no,
+            </if>
+            <if test="passwordHash != null">
+                password_hash,
+            </if>
+            <if test="email != null">
+                email,
+            </if>
+            <if test="deptId != null">
+                dept_id,
+            </if>
+            <if test="postId != null">
+                post_id,
+            </if>
+            <if test="gradeId != null">
+                grade_id,
+            </if>
+            <if test="avatarFileId != null">
+                avatar_file_id,
+            </if>
+            <if test="userType != null">
+                user_type,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
+            <if test="firstLogin != null">
+                first_login,
+            </if>
+            <if test="passwordUpdatedAt != null">
+                password_updated_at,
+            </if>
+            <if test="lockedUntil != null">
+                locked_until,
+            </if>
+            <if test="lastLoginAt != null">
+                last_login_at,
+            </if>
+            <if test="createdAt != null">
+                created_at,
+            </if>
+            <if test="updatedAt != null">
+                updated_at,
+            </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">
@@ -183,6 +375,54 @@
             </if>
             <if test="remark != null">
                 #{remark,jdbcType=VARCHAR},
+            </if>
+            <if test="username != null">
+                #{username,jdbcType=VARCHAR},
+            </if>
+            <if test="employeeNo != null">
+                #{employeeNo,jdbcType=VARCHAR},
+            </if>
+            <if test="passwordHash != null">
+                #{passwordHash,jdbcType=VARCHAR},
+            </if>
+            <if test="email != null">
+                #{email,jdbcType=VARCHAR},
+            </if>
+            <if test="deptId != null">
+                #{deptId,jdbcType=BIGINT},
+            </if>
+            <if test="postId != null">
+                #{postId,jdbcType=BIGINT},
+            </if>
+            <if test="gradeId != null">
+                #{gradeId,jdbcType=BIGINT},
+            </if>
+            <if test="avatarFileId != null">
+                #{avatarFileId,jdbcType=BIGINT},
+            </if>
+            <if test="userType != null">
+                #{userType,jdbcType=VARCHAR},
+            </if>
+            <if test="status != null">
+                #{status,jdbcType=VARCHAR},
+            </if>
+            <if test="firstLogin != null">
+                #{firstLogin,jdbcType=TINYINT},
+            </if>
+            <if test="passwordUpdatedAt != null">
+                #{passwordUpdatedAt,jdbcType=TIMESTAMP},
+            </if>
+            <if test="lockedUntil != null">
+                #{lockedUntil,jdbcType=TIMESTAMP},
+            </if>
+            <if test="lastLoginAt != null">
+                #{lastLoginAt,jdbcType=TIMESTAMP},
+            </if>
+            <if test="createdAt != null">
+                #{createdAt,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updatedAt != null">
+                #{updatedAt,jdbcType=TIMESTAMP},
             </if>
         </trim>
     </insert>
@@ -275,6 +515,54 @@
             </if>
             <if test="remark != null">
                 remark = #{remark,jdbcType=VARCHAR},
+            </if>
+            <if test="username != null">
+                username = #{username,jdbcType=VARCHAR},
+            </if>
+            <if test="employeeNo != null">
+                employee_no = #{employeeNo,jdbcType=VARCHAR},
+            </if>
+            <if test="passwordHash != null">
+                password_hash = #{passwordHash,jdbcType=VARCHAR},
+            </if>
+            <if test="email != null">
+                email = #{email,jdbcType=VARCHAR},
+            </if>
+            <if test="deptId != null">
+                dept_id = #{deptId,jdbcType=BIGINT},
+            </if>
+            <if test="postId != null">
+                post_id = #{postId,jdbcType=BIGINT},
+            </if>
+            <if test="gradeId != null">
+                grade_id = #{gradeId,jdbcType=BIGINT},
+            </if>
+            <if test="avatarFileId != null">
+                avatar_file_id = #{avatarFileId,jdbcType=BIGINT},
+            </if>
+            <if test="userType != null">
+                user_type = #{userType,jdbcType=VARCHAR},
+            </if>
+            <if test="status != null">
+                status = #{status,jdbcType=VARCHAR},
+            </if>
+            <if test="firstLogin != null">
+                first_login = #{firstLogin,jdbcType=TINYINT},
+            </if>
+            <if test="passwordUpdatedAt != null">
+                password_updated_at = #{passwordUpdatedAt,jdbcType=TIMESTAMP},
+            </if>
+            <if test="lockedUntil != null">
+                locked_until = #{lockedUntil,jdbcType=TIMESTAMP},
+            </if>
+            <if test="lastLoginAt != null">
+                last_login_at = #{lastLoginAt,jdbcType=TIMESTAMP},
+            </if>
+            <if test="createdAt != null">
+                created_at = #{createdAt,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updatedAt != null">
+                updated_at = #{updatedAt,jdbcType=TIMESTAMP},
             </if>
         </set>
         where id = #{id,jdbcType=BIGINT}

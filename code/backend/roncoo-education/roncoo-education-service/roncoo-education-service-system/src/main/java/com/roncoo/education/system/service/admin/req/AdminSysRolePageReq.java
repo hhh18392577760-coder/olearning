@@ -28,6 +28,15 @@ public class AdminSysRolePageReq implements Serializable {
     @ApiModelProperty(value = "名称", required = false)
     private String roleName;
 
+    @ApiModelProperty(value = "角色编码")
+    private String roleCode;
+
+    @ApiModelProperty(value = "角色类型")
+    private String roleType;
+
+    @ApiModelProperty(value = "统一状态：ACTIVE、DISABLED")
+    private String status;
+
     /**
      * 当前页
      */

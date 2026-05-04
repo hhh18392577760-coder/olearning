@@ -40,6 +40,24 @@ public class AdminSysRolePageResp implements Serializable {
      */
     @ApiModelProperty(value = "名称")
     private String roleName;
+
+    @ApiModelProperty(value = "角色编码")
+    private String roleCode;
+
+    @ApiModelProperty(value = "角色类型")
+    private String roleType;
+
+    @ApiModelProperty(value = "数据范围")
+    private String dataScope;
+
+    @ApiModelProperty(value = "是否包含下级部门")
+    private Boolean includeChildren;
+
+    @ApiModelProperty(value = "是否系统内置角色")
+    private Boolean isSystem;
+
+    @ApiModelProperty(value = "统一状态")
+    private String status;
     /**
      * 备注
      */

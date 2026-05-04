@@ -4,11 +4,11 @@
       <div class="detail_body">
         <div class="detail_header clearfix">
           <div class="detail_title">
-            <nuxt-link :to="{ path: '/' }"> 首页 </nuxt-link>
+            <nuxt-link :to="{ path: '/' }">首页</nuxt-link>
             <span>></span>
           </div>
           <div class="detail_title">
-            <nuxt-link :to="{ name: 'course-list' }"> 课程中心 </nuxt-link>
+            <nuxt-link :to="{ name: 'course-list' }">课程中心</nuxt-link>
             <span>></span>
           </div>
           <div class="detail_title">
@@ -19,27 +19,17 @@
           <div class="video_box">
             <img class="detail_view" :src="courseInfo?.courseLogo" :alt="courseInfo?.courseName" />
             <div class="view_info">
-              <!-- 课程详情 -->
               <div class="view_info_course">
                 {{ courseInfo.courseName }}
-              </div>
-              <div class="view_price">
-                <div>
-                  价格:<span v-if="courseInfo.coursePrice === 0">免费</span>
-                  <span v-else>
-                    ￥{{ courseInfo.coursePrice }} <b style="text-decoration-line: line-through; color: grey; font-size: 18px">￥{{ courseInfo.rulingPrice }}</b>
-                  </span>
-                </div>
               </div>
               <div v-if="courseInfo.lecturerResp" class="view_info_item">
                 <span class="text_b">讲师名称:</span>{{ courseInfo.lecturerResp.lecturerName }}（{{ courseInfo.lecturerResp.lecturerPosition }}）
               </div>
-              <div class="view_info_item"><span class="text_b">购买人数:</span>{{ courseInfo.countBuy }} 人</div>
               <div class="view_info_item"><span class="text_b">学习人数:</span>{{ courseInfo.countStudy }} 人</div>
               <div class="foot_box">
                 <button v-if="courseInfo.allowStudy === 1" class="buy_btn" @click="handleStudy">马上学习</button>
-                <button v-else-if="courseInfo.isFree === 0" class="buy_btn" @click="handleBuy(courseInfo)">立即购买</button>
-                <button v-else-if="courseInfo.isFree === 1" class="buy_btn" @click="handleLogin">登录观看</button>
+                <button v-else-if="!getToken()" class="buy_btn" @click="handleLogin">登录查看</button>
+                <button v-else class="disabled_btn" disabled>未分配学习权限</button>
                 <div class="handle_info_btn">
                   <div class="collect_btn">
                     <course-collect :course-id="courseInfo.id" :collect-status="courseInfo.courseCollect" />
@@ -52,7 +42,6 @@
       </div>
     </div>
     <div class="main">
-      <!-- 章节详情 -->
       <div class="course_info clearfix">
         <div class="layout_left">
           <el-tabs type="border-card" @tab-click="handleTabClick">
@@ -71,24 +60,21 @@
           <div class="teacher_info clearfix">
             <span class="head">讲师简介</span>
             <div class="teacher_msg">
-              <nuxt-link target="_blank" :to="{ name: 'lecturer-detail', query: { id: courseInfo.lecturerResp.id } }">
-                <div v-if="courseInfo.lecturerResp" class="teacher_msg_right">
-                  <img v-if="courseInfo.lecturerResp.lecturerHead" class="teacher_phone" :src="courseInfo.lecturerResp.lecturerHead" alt="" />
-                  <img v-else class="teacher_phone" :src="defaultHeadImage" alt="" />
-                  <div class="teacher_info_content">
-                    <span class="teacher_name">{{ courseInfo.lecturerResp.lecturerName }}</span>
-                    <br />
-                    {{ courseInfo.lecturerResp.lecturerPosition }}
-                  </div>
+              <div v-if="courseInfo.lecturerResp" class="teacher_msg_right">
+                <img v-if="courseInfo.lecturerResp.lecturerHead" class="teacher_phone" :src="courseInfo.lecturerResp.lecturerHead" alt="" />
+                <img v-else class="teacher_phone" :src="defaultHeadImage" alt="" />
+                <div class="teacher_info_content">
+                  <span class="teacher_name">{{ courseInfo.lecturerResp.lecturerName }}</span>
+                  <br />
+                  {{ courseInfo.lecturerResp.lecturerPosition }}
                 </div>
-              </nuxt-link>
+              </div>
               <div class="info_box" v-html="courseInfo.lecturerResp?.introduce" />
             </div>
           </div>
         </div>
       </div>
     </div>
-    <common-pay ref="commonPayRef" @refresh="handleCourse" />
   </NuxtLayout>
 </template>
 <script setup>
@@ -99,48 +85,23 @@
 
   const { data: courseInfo } = await useAsyncData('course-detail' + route.query.id, async () => {
     if (getToken()) {
-      // 已登录
       return courseApi.userCourseDetail({ courseId: route.query.id })
-    } else {
-      // 未登录
-      return courseApi.courseDetail({ courseId: route.query.id })
     }
+    return courseApi.courseDetail({ courseId: route.query.id })
   })
 
   useHead({
     title: courseInfo.value?.courseName,
     meta: [
-      { hid: 'keywords', name: 'keywords', content: '领课网络、在线教育系统、开源教育系统、roncoo-education' },
+      { hid: 'keywords', name: 'keywords', content: '企业培训,在线学习' },
       { hid: 'description', name: 'description', content: courseInfo.value?.lecturerResp?.introduce }
     ]
   })
 
-  const commonPayRef = ref()
-
-  // 购买
-  function handleBuy(courseInfo) {
-    if (getToken()) {
-      // 购买
-      commonPayRef.value.onOpen(courseInfo)
-    } else {
-      setStorage('history', window.location.href, 5)
-      ElMessageBox.confirm('请先登录', '提示', { confirmButtonText: '立即登录', cancelButtonText: '取消', type: 'warning' }).then(() => {
-        useRouter().push('/login')
-      })
-    }
-  }
-
-  // 课程详情
-  async function handleCourse() {
-    window.location.reload()
-  }
-
-  // 学习
   function handleStudy() {
     useRouter().push('/course/study?id=' + courseInfo.value.id)
   }
 
-  // 登录
   function handleLogin() {
     setStorage('history', window.location.href, 5)
     useRouter().push('/login')
@@ -184,13 +145,6 @@
         height: 280px;
         background-size: 100%;
         border-radius: 5px;
-
-        &.float_win {
-          position: fixed;
-          right: 10px;
-          bottom: 30px;
-          z-index: 9999;
-        }
       }
       .view_info {
         float: right;
@@ -202,19 +156,6 @@
           line-height: 30px;
           .text_b {
             margin-right: 20px;
-          }
-        }
-
-        .view_price {
-          background: #f5f5f5;
-          color: rgb(102, 102, 102);
-          padding: 15px 10px;
-          margin: 10px 0;
-          span {
-            font-size: 20px;
-            color: #d51423;
-            font-weight: bold;
-            margin-left: 20px;
           }
         }
 
@@ -238,7 +179,8 @@
           align-items: center;
         }
 
-        .buy_btn {
+        .buy_btn,
+        .disabled_btn {
           display: block;
           width: 136px;
           height: 36px;
@@ -249,11 +191,15 @@
           line-height: 36px;
           text-align: center;
           font-size: 14px;
-          &:hover {
-            text-decoration: none;
-            color: #fff;
-            cursor: pointer;
-          }
+        }
+        .disabled_btn {
+          width: 150px;
+          background: #909399;
+        }
+        .buy_btn:hover {
+          text-decoration: none;
+          color: #fff;
+          cursor: pointer;
         }
         .handle_info_btn {
           display: flex;

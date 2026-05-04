@@ -43,6 +43,42 @@ public class AdminSysUserPageResp implements Serializable {
      */
     @ApiModelProperty(value = "手机")
     private String mobile;
+
+    @ApiModelProperty(value = "用户名")
+    private String username;
+
+    @ApiModelProperty(value = "员工号")
+    private String employeeNo;
+
+    @ApiModelProperty(value = "邮箱")
+    private String email;
+
+    @JsonSerialize(using = ToStringSerializer.class)
+    @ApiModelProperty(value = "部门ID")
+    private Long deptId;
+
+    @ApiModelProperty(value = "部门名称")
+    private String deptName;
+
+    @JsonSerialize(using = ToStringSerializer.class)
+    @ApiModelProperty(value = "岗位ID")
+    private Long postId;
+
+    @ApiModelProperty(value = "岗位名称")
+    private String postName;
+
+    @JsonSerialize(using = ToStringSerializer.class)
+    @ApiModelProperty(value = "职级ID")
+    private Long gradeId;
+
+    @ApiModelProperty(value = "职级名称")
+    private String gradeName;
+
+    @ApiModelProperty(value = "统一状态")
+    private String status;
+
+    @ApiModelProperty(value = "用户类型")
+    private String userType;
     /**
      * 真实姓名
      */

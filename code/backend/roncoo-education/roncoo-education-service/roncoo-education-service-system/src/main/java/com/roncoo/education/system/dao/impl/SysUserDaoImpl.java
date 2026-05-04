@@ -7,6 +7,7 @@ import com.roncoo.education.system.dao.SysUserDao;
 import com.roncoo.education.system.dao.impl.mapper.SysUserMapper;
 import com.roncoo.education.system.dao.impl.mapper.entity.SysUser;
 import com.roncoo.education.system.dao.impl.mapper.entity.SysUserExample;
+import com.roncoo.education.system.service.admin.req.AdminSysUserPageReq;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -60,6 +61,21 @@ public class SysUserDaoImpl implements SysUserDao {
     }
 
     @Override
+    public Page<SysUser> pageEnterprise(AdminSysUserPageReq req) {
+        int count = this.sysUserMapper.countEnterprisePage(req);
+        int pageSize = PageUtil.checkPageSize(req.getPageSize());
+        int pageCurrent = PageUtil.checkPageCurrent(count, pageSize, req.getPageCurrent());
+        int totalPage = PageUtil.countTotalPage(count, pageSize);
+        int limitStart = PageUtil.countOffset(pageCurrent, pageSize);
+        return new Page<SysUser>(count, totalPage, pageCurrent, pageSize, this.sysUserMapper.selectEnterprisePage(req, limitStart, pageSize));
+    }
+
+    @Override
+    public List<SysUser> listEnterprise(AdminSysUserPageReq req) {
+        return this.sysUserMapper.selectEnterpriseList(req);
+    }
+
+    @Override
     public SysUser getByMobile(String mobile) {
         SysUserExample example = new SysUserExample();
         example.createCriteria().andMobileEqualTo(mobile);
@@ -68,6 +84,26 @@ public class SysUserDaoImpl implements SysUserDao {
             return null;
         }
         return list.get(0);
+    }
+
+    @Override
+    public int countByMobile(String mobile, Long excludeId) {
+        return this.sysUserMapper.countByMobile(mobile, excludeId);
+    }
+
+    @Override
+    public int countByUsername(String username, Long excludeId) {
+        return this.sysUserMapper.countByUsername(username, excludeId);
+    }
+
+    @Override
+    public int countByEmployeeNo(String employeeNo, Long excludeId) {
+        return this.sysUserMapper.countByEmployeeNo(employeeNo, excludeId);
+    }
+
+    @Override
+    public int countByEmail(String email, Long excludeId) {
+        return this.sysUserMapper.countByEmail(email, excludeId);
     }
 
     @Override

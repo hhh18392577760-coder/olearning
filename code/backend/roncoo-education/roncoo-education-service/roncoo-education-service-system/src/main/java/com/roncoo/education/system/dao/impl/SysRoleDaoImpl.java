@@ -49,6 +49,11 @@ public class SysRoleDaoImpl implements SysRoleDao {
     }
 
     @Override
+    public SysRole getByRoleCode(String roleCode) {
+        return this.sysRoleMapper.selectByRoleCode(roleCode);
+    }
+
+    @Override
     public Page<SysRole> page(int pageCurrent, int pageSize, SysRoleExample example) {
         int count = this.sysRoleMapper.countByExample(example);
         pageSize = PageUtil.checkPageSize(pageSize);

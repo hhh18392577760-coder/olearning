@@ -8,6 +8,7 @@ import lombok.experimental.Accessors;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * <p>
@@ -26,6 +27,33 @@ public class AuthUsersResp implements Serializable {
 
     @ApiModelProperty(value = "主键")
     private Long id;
+
+    @ApiModelProperty(value = "当前用户ID")
+    private Long userId;
+
+    @ApiModelProperty(value = "账号")
+    private String account;
+
+    @ApiModelProperty(value = "真实姓名")
+    private String realName;
+
+    @ApiModelProperty(value = "头像")
+    private String avatar;
+
+    @ApiModelProperty(value = "客户端类型")
+    private String clientType;
+
+    @ApiModelProperty(value = "角色")
+    private List<String> roles;
+
+    @ApiModelProperty(value = "权限")
+    private List<String> permissions;
+
+    @ApiModelProperty(value = "菜单摘要")
+    private List<String> menus;
+
+    @ApiModelProperty(value = "数据权限范围")
+    private String dataScope;
 
     @ApiModelProperty(value = "微信unionId")
     private String unionId;

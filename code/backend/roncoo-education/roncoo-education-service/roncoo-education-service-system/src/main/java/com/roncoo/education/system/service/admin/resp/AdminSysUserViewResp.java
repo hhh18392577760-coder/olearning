@@ -26,6 +26,10 @@ public class AdminSysUserViewResp implements Serializable {
     @ApiModelProperty(value = "主键")
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
+
+    @ApiModelProperty(value = "当前用户ID")
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long userId;
     /**
      * 状态(1:正常，0:禁用)
      */
@@ -41,6 +45,9 @@ public class AdminSysUserViewResp implements Serializable {
      */
     @ApiModelProperty(value = "手机")
     private String mobile;
+
+    @ApiModelProperty(value = "账号")
+    private String account;
     /**
      * 真实姓名
      */
@@ -51,6 +58,24 @@ public class AdminSysUserViewResp implements Serializable {
      */
     @ApiModelProperty(value = "备注")
     private String remark;
+
+    @ApiModelProperty(value = "头像")
+    private String avatar;
+
+    @ApiModelProperty(value = "客户端类型")
+    private String clientType;
+
+    @ApiModelProperty(value = "角色")
+    private List<String> roles;
+
+    @ApiModelProperty(value = "权限")
+    private List<String> permissions;
+
+    @ApiModelProperty(value = "菜单摘要")
+    private List<AdminSysMenuUserResp> menus;
+
+    @ApiModelProperty(value = "数据权限范围")
+    private String dataScope;
 
     @ApiModelProperty(value = "用户路由", required = true)
     private List<AdminSysUserLoginRouterResp> routerList;

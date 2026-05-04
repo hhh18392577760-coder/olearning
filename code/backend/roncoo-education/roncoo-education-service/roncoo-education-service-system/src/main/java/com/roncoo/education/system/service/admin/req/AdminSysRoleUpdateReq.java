@@ -37,6 +37,24 @@ public class AdminSysRoleUpdateReq implements Serializable {
      */
     @ApiModelProperty(value = "名称", required = true)
     private String roleName;
+
+    @ApiModelProperty(value = "角色编码")
+    private String roleCode;
+
+    @ApiModelProperty(value = "角色类型：SYSTEM_ADMIN、TRAINING_ADMIN、LECTURER、LEARNER、AUDITOR、PROCTOR")
+    private String roleType;
+
+    @ApiModelProperty(value = "数据范围：ALL、DEPT、DEPT_AND_CHILD、SELF、CUSTOM")
+    private String dataScope;
+
+    @ApiModelProperty(value = "是否包含下级部门")
+    private Boolean includeChildren;
+
+    @ApiModelProperty(value = "是否系统内置角色")
+    private Boolean isSystem;
+
+    @ApiModelProperty(value = "状态：ACTIVE、DISABLED")
+    private String status;
     /**
      * 备注
      */

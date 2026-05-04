@@ -18,7 +18,10 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -32,7 +35,9 @@ public class AdminGlobalFilter implements GlobalFilter, Ordered {
      * admin不需要token校验的接口
      */
     private static final List<String> EXCLUDE_TOKEN_URL = List.of(
-            "/system/admin/login/password"
+            "/system/admin/login/password",
+            "/system/admin/login/refresh-token",
+            "/system/admin/login/logout"
     );
 
     /**
@@ -109,10 +114,54 @@ public class AdminGlobalFilter implements GlobalFilter, Ordered {
             return true;
         }
         // 权限校验
-        if (tk.contains(uri)) {
+        final String normalizedUri = uri;
+        if (parseApiPatterns(tk).stream().anyMatch(pattern -> matchUri(normalizedUri, pattern))) {
             return true;
         }
         log.error("用户没该权限点，{}", uri);
+        return false;
+    }
+
+    private static Set<String> parseApiPatterns(String tk) {
+        Set<String> patterns = new LinkedHashSet<>();
+        if (!StringUtils.hasText(tk)) {
+            return patterns;
+        }
+        Arrays.stream(tk.split(","))
+                .map(AdminGlobalFilter::normalizeApiPattern)
+                .filter(StringUtils::hasText)
+                .forEach(patterns::add);
+        return patterns;
+    }
+
+    private static String normalizeApiPattern(String pattern) {
+        if (!StringUtils.hasText(pattern)) {
+            return null;
+        }
+        String value = pattern.trim()
+                .replace("[", "")
+                .replace("]", "")
+                .replace("\"", "");
+        if (value.endsWith("/")) {
+            value = value.substring(0, value.length() - 1);
+        }
+        return value;
+    }
+
+    private static boolean matchUri(String uri, String pattern) {
+        if (!StringUtils.hasText(uri) || !StringUtils.hasText(pattern)) {
+            return false;
+        }
+        if (uri.equals(pattern)) {
+            return true;
+        }
+        if (pattern.endsWith("/**")) {
+            return uri.startsWith(pattern.substring(0, pattern.length() - 3));
+        }
+        if (pattern.endsWith("/*")) {
+            String prefix = pattern.substring(0, pattern.length() - 2);
+            return uri.startsWith(prefix + "/") && !uri.substring(prefix.length() + 1).contains("/");
+        }
         return false;
     }
 

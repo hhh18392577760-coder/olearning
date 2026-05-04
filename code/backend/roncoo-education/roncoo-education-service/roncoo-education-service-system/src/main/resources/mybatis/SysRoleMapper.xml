@@ -9,6 +9,12 @@
         <result column="sort" jdbcType="INTEGER" property="sort"/>
         <result column="role_name" jdbcType="VARCHAR" property="roleName"/>
         <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        <result column="role_code" jdbcType="VARCHAR" property="roleCode"/>
+        <result column="role_type" jdbcType="VARCHAR" property="roleType"/>
+        <result column="data_scope" jdbcType="VARCHAR" property="dataScope"/>
+        <result column="include_children" jdbcType="TINYINT" property="includeChildren"/>
+        <result column="is_system" jdbcType="TINYINT" property="isSystem"/>
+        <result column="status" jdbcType="VARCHAR" property="status"/>
     </resultMap>
     <sql id="Example_Where_Clause">
         <where>
@@ -69,7 +75,8 @@
         </where>
     </sql>
     <sql id="Base_Column_List">
-        id, gmt_create, gmt_modified, status_id, sort, role_name, remark
+        id, gmt_create, gmt_modified, status_id, sort, role_name, remark, role_code, role_type,
+        data_scope, include_children, is_system, status
     </sql>
     <select id="selectByExample" parameterType="com.roncoo.education.system.dao.impl.mapper.entity.SysRoleExample" resultMap="BaseResultMap">
         select
@@ -94,6 +101,13 @@
         from sys_role
         where id = #{id,jdbcType=BIGINT}
     </select>
+    <select id="selectByRoleCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_role
+        where role_code = #{roleCode,jdbcType=VARCHAR}
+        limit 1
+    </select>
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete
         from sys_role
@@ -108,10 +122,12 @@
     <insert id="insert" parameterType="com.roncoo.education.system.dao.impl.mapper.entity.SysRole">
         insert into sys_role (id, gmt_create, gmt_modified,
                               status_id, sort, role_name,
-                              remark)
+                              remark, role_code, role_type,
+                              data_scope, include_children, is_system, status)
         values (#{id,jdbcType=BIGINT}, #{gmtCreate,jdbcType=TIMESTAMP}, #{gmtModified,jdbcType=TIMESTAMP},
                 #{statusId,jdbcType=TINYINT}, #{sort,jdbcType=INTEGER}, #{roleName,jdbcType=VARCHAR},
-                #{remark,jdbcType=VARCHAR})
+                #{remark,jdbcType=VARCHAR}, #{roleCode,jdbcType=VARCHAR}, #{roleType,jdbcType=VARCHAR},
+                #{dataScope,jdbcType=VARCHAR}, #{includeChildren,jdbcType=TINYINT}, #{isSystem,jdbcType=TINYINT}, #{status,jdbcType=VARCHAR})
     </insert>
     <insert id="insertSelective" parameterType="com.roncoo.education.system.dao.impl.mapper.entity.SysRole">
         insert into sys_role
@@ -137,6 +153,24 @@
             <if test="remark != null">
                 remark,
             </if>
+            <if test="roleCode != null">
+                role_code,
+            </if>
+            <if test="roleType != null">
+                role_type,
+            </if>
+            <if test="dataScope != null">
+                data_scope,
+            </if>
+            <if test="includeChildren != null">
+                include_children,
+            </if>
+            <if test="isSystem != null">
+                is_system,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">
@@ -159,6 +193,24 @@
             </if>
             <if test="remark != null">
                 #{remark,jdbcType=VARCHAR},
+            </if>
+            <if test="roleCode != null">
+                #{roleCode,jdbcType=VARCHAR},
+            </if>
+            <if test="roleType != null">
+                #{roleType,jdbcType=VARCHAR},
+            </if>
+            <if test="dataScope != null">
+                #{dataScope,jdbcType=VARCHAR},
+            </if>
+            <if test="includeChildren != null">
+                #{includeChildren,jdbcType=TINYINT},
+            </if>
+            <if test="isSystem != null">
+                #{isSystem,jdbcType=TINYINT},
+            </if>
+            <if test="status != null">
+                #{status,jdbcType=VARCHAR},
             </if>
         </trim>
     </insert>
@@ -191,6 +243,24 @@
             </if>
             <if test="record.remark != null">
                 remark = #{record.remark,jdbcType=VARCHAR},
+            </if>
+            <if test="record.roleCode != null">
+                role_code = #{record.roleCode,jdbcType=VARCHAR},
+            </if>
+            <if test="record.roleType != null">
+                role_type = #{record.roleType,jdbcType=VARCHAR},
+            </if>
+            <if test="record.dataScope != null">
+                data_scope = #{record.dataScope,jdbcType=VARCHAR},
+            </if>
+            <if test="record.includeChildren != null">
+                include_children = #{record.includeChildren,jdbcType=TINYINT},
+            </if>
+            <if test="record.isSystem != null">
+                is_system = #{record.isSystem,jdbcType=TINYINT},
+            </if>
+            <if test="record.status != null">
+                status = #{record.status,jdbcType=VARCHAR},
             </if>
         </set>
         <if test="_parameter != null">
@@ -231,6 +301,24 @@
             <if test="remark != null">
                 remark = #{remark,jdbcType=VARCHAR},
             </if>
+            <if test="roleCode != null">
+                role_code = #{roleCode,jdbcType=VARCHAR},
+            </if>
+            <if test="roleType != null">
+                role_type = #{roleType,jdbcType=VARCHAR},
+            </if>
+            <if test="dataScope != null">
+                data_scope = #{dataScope,jdbcType=VARCHAR},
+            </if>
+            <if test="includeChildren != null">
+                include_children = #{includeChildren,jdbcType=TINYINT},
+            </if>
+            <if test="isSystem != null">
+                is_system = #{isSystem,jdbcType=TINYINT},
+            </if>
+            <if test="status != null">
+                status = #{status,jdbcType=VARCHAR},
+            </if>
         </set>
         where id = #{id,jdbcType=BIGINT}
     </update>
@@ -241,7 +329,13 @@
             status_id    = #{statusId,jdbcType=TINYINT},
             sort         = #{sort,jdbcType=INTEGER},
             role_name    = #{roleName,jdbcType=VARCHAR},
-            remark       = #{remark,jdbcType=VARCHAR}
+            remark       = #{remark,jdbcType=VARCHAR},
+            role_code    = #{roleCode,jdbcType=VARCHAR},
+            role_type    = #{roleType,jdbcType=VARCHAR},
+            data_scope   = #{dataScope,jdbcType=VARCHAR},
+            include_children = #{includeChildren,jdbcType=TINYINT},
+            is_system    = #{isSystem,jdbcType=TINYINT},
+            status       = #{status,jdbcType=VARCHAR}
         where id = #{id,jdbcType=BIGINT}
     </update>
 </mapper>

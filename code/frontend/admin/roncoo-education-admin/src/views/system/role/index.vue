@@ -7,6 +7,15 @@
             <el-input v-model="query.roleName" placeholder="请输入角色名称" prefix-icon="Search" clearable />
           </el-form-item>
           <el-form-item>
+            <el-input v-model="query.roleCode" placeholder="请输入角色编码" prefix-icon="Search" clearable />
+          </el-form-item>
+          <el-form-item>
+            <el-select v-model="query.status" clearable placeholder="状态" style="width: 120px">
+              <el-option label="启用" value="ACTIVE" />
+              <el-option label="禁用" value="DISABLED" />
+            </el-select>
+          </el-form-item>
+          <el-form-item>
             <el-button type="primary" @click="handleQuery()"> 查询</el-button>
             <el-button @click="resetQuery()">重置</el-button>
           </el-form-item>
@@ -18,17 +27,22 @@
     </div>
     <el-table v-loading="page.loading" :data="page.list" row-key="id" class="drag-table">
       <el-table-column label="角色名称" prop="roleName" />
+      <el-table-column label="角色编码" prop="roleCode" />
+      <el-table-column label="角色类型" prop="roleType" />
+      <el-table-column label="数据范围" prop="dataScope" />
       <el-table-column label="备注" prop="remark" />
       <el-table-column label="状态">
         <template #default="scope">
-          <enum-view :enum-name="'StatusIdEnum'" :enum-value="scope.row.statusId" />
+          <el-tag :type="scope.row.status === 'ACTIVE' || scope.row.statusId === 1 ? 'success' : 'info'">
+            {{ scope.row.status === 'ACTIVE' || scope.row.statusId === 1 ? '启用' : '禁用' }}
+          </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="320">
         <template #default="scope">
           <el-button v-permission="'sys:role:edit'" text type="primary" @click="openFormModal(scope.row)">编辑</el-button>
           <el-divider direction="vertical" />
-          <el-button v-permission="'sys:role:menu:set'" text type="primary" @click="handSetMenu(scope.row)">分配菜单</el-button>
+          <el-button v-permission="'sys:role:menu:grant'" text type="primary" @click="handSetMenu(scope.row)">分配菜单</el-button>
           <el-divider direction="vertical" />
           <el-dropdown>
             <el-button text type="primary"
@@ -40,8 +54,8 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="handleStatus(scope.row)">
-                  <el-button v-if="scope.row.statusId === 1" v-permission="'sys:role:edit'" text type="primary">禁用</el-button>
-                  <el-button v-if="scope.row.statusId === 0" v-permission="'sys:role:edit'" text type="primary">启用</el-button>
+                  <el-button v-if="scope.row.status === 'ACTIVE' || scope.row.statusId === 1" v-permission="'sys:role:status'" text type="primary">禁用</el-button>
+                  <el-button v-else v-permission="'sys:role:status'" text type="primary">启用</el-button>
                 </el-dropdown-item>
               </el-dropdown-menu>
               <el-dropdown-item>
@@ -64,7 +78,7 @@
   import RoleForm from './RoleForm.vue'
   import MenuSet from './MenuSet.vue'
   import Pagination from '@/components/Pagination/index.vue'
-  import EnumView from '@/components/Enum/View/index.vue'
+  import { ElMessage } from 'element-plus'
 
   // 设置菜单
   const menuRef = ref()
@@ -85,10 +99,16 @@
   }
 
   // 基础功能
-  const { page, handlePage, query, handleQuery, resetQuery, handleDelete, handleStatus } = useTable({
+  const { page, handlePage, query, handleQuery, resetQuery, handleDelete } = useTable({
     page: systemApi.sysRolePage,
     delete: systemApi.sysRoleDelete,
-    status: systemApi.sysRoleEdit,
     sort: systemApi.sysRoleSort
   })
+
+  const handleStatus = async (row) => {
+    const nextStatus = row.status === 'ACTIVE' || row.statusId === 1 ? 'DISABLED' : 'ACTIVE'
+    await systemApi.sysRoleStatus({ id: row.id, status: nextStatus })
+    ElMessage.success('操作成功')
+    await handlePage()
+  }
 </script>

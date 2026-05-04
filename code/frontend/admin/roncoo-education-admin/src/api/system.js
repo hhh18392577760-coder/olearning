@@ -1,4 +1,4 @@
-import { deleteRequest, getRequest, postRequest, putRequest } from '@/utils/request'
+import { deleteRequest, downloadPostRequest, downloadRequest, getRequest, postRequest, putRequest, upload } from '@/utils/request'
 
 export const systemApi = {
   getEnum: (data) => {
@@ -145,6 +145,30 @@ export const systemApi = {
     return postRequest('/system/admin/sys/menu/role/save', data)
   },
 
+  sysDeptTree: () => {
+    return getRequest('/system/admin/sys/dept/tree')
+  },
+
+  sysDeptView: (data) => {
+    return postRequest('/system/admin/sys/dept/view', data)
+  },
+
+  sysDeptSave: (data) => {
+    return postRequest('/system/admin/sys/dept/save', data)
+  },
+
+  sysDeptEdit: (data) => {
+    return putRequest('/system/admin/sys/dept/edit', data)
+  },
+
+  sysDeptStatus: (data) => {
+    return putRequest('/system/admin/sys/dept/status', data)
+  },
+
+  sysDeptSort: (data) => {
+    return putRequest('/system/admin/sys/dept/sort', data)
+  },
+
   // 系统角色--分页
   sysRolePage: (params, pageCurrent = 1, pageSize = 20) => {
     return postRequest('/system/admin/sys/role/page', { pageCurrent, pageSize, ...params })
@@ -163,6 +187,13 @@ export const systemApi = {
   // 系统角色--编辑
   sysRoleEdit: (data) => {
     return putRequest('/system/admin/sys/role/edit', data)
+  },
+
+  sysRoleStatus: (data) => {
+    return putRequest('/system/admin/sys/role/status', {
+      ...data,
+      status: data.status || (data.statusId === 1 ? 'ACTIVE' : 'DISABLED')
+    })
   },
 
   // 系统角色--排序
@@ -200,9 +231,25 @@ export const systemApi = {
     return putRequest('/system/admin/sys/user/edit', data)
   },
 
+  sysUserStatus: (data) => {
+    return putRequest('/system/admin/sys/user/status', data)
+  },
+
   // 系统用户--排序
   sysUserSort: (data) => {
     return putRequest('/system/admin/sys/user/sort', data)
+  },
+
+  sysUserImportTemplate: () => {
+    return downloadRequest('/system/admin/sys/user/import/template')
+  },
+
+  sysUserImport: (file) => {
+    return upload('/system/admin/sys/user/import', file, 'file')
+  },
+
+  sysUserExport: (data) => {
+    return downloadPostRequest('/system/admin/sys/user/export', data)
   },
 
   // 系统用户密码--编辑

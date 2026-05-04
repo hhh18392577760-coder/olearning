@@ -18,6 +18,18 @@ public class SysRole implements Serializable {
 
     private String remark;
 
+    private String roleCode;
+
+    private String roleType;
+
+    private String dataScope;
+
+    private Boolean includeChildren;
+
+    private Boolean isSystem;
+
+    private String status;
+
     private static final long serialVersionUID = 1L;
 
     public Long getId() {
@@ -76,6 +88,54 @@ public class SysRole implements Serializable {
         this.remark = remark == null ? null : remark.trim();
     }
 
+    public String getRoleCode() {
+        return roleCode;
+    }
+
+    public void setRoleCode(String roleCode) {
+        this.roleCode = roleCode == null ? null : roleCode.trim();
+    }
+
+    public String getRoleType() {
+        return roleType;
+    }
+
+    public void setRoleType(String roleType) {
+        this.roleType = roleType == null ? null : roleType.trim();
+    }
+
+    public String getDataScope() {
+        return dataScope;
+    }
+
+    public void setDataScope(String dataScope) {
+        this.dataScope = dataScope == null ? null : dataScope.trim();
+    }
+
+    public Boolean getIncludeChildren() {
+        return includeChildren;
+    }
+
+    public void setIncludeChildren(Boolean includeChildren) {
+        this.includeChildren = includeChildren;
+    }
+
+    public Boolean getIsSystem() {
+        return isSystem;
+    }
+
+    public void setIsSystem(Boolean isSystem) {
+        this.isSystem = isSystem;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status == null ? null : status.trim();
+    }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -89,6 +149,12 @@ public class SysRole implements Serializable {
         sb.append(", sort=").append(sort);
         sb.append(", roleName=").append(roleName);
         sb.append(", remark=").append(remark);
+        sb.append(", roleCode=").append(roleCode);
+        sb.append(", roleType=").append(roleType);
+        sb.append(", dataScope=").append(dataScope);
+        sb.append(", includeChildren=").append(includeChildren);
+        sb.append(", isSystem=").append(isSystem);
+        sb.append(", status=").append(status);
         sb.append(", serialVersionUID=").append(serialVersionUID);
         sb.append("]");
         return sb.toString();

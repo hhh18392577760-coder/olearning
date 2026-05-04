@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getToken, removeToken } from '@/utils/cookie.js'
+import { getRefreshToken, getToken, isTokenExpiringSoon, removeToken, setToken } from '@/utils/cookie.js'
 import router from '@/router/index.js'
 import { PATH } from '@/utils/constants/system'
 
@@ -13,13 +13,46 @@ const request = axios.create({
   timeout: 60000 // request timeout
 })
 
+let refreshPromise = null
+
+const refreshAccessToken = async () => {
+  const refreshToken = getRefreshToken()
+  if (!refreshToken) {
+    return null
+  }
+  if (!refreshPromise) {
+    refreshPromise = axios({
+      baseURL: PATH.URL_GATEWAY,
+      url: '/system/admin/login/refresh-token',
+      method: 'post',
+      data: { refreshToken }
+    })
+      .then((response) => {
+        const res = response.data
+        if (res.code !== 200 || !res.data?.accessToken) {
+          throw response
+        }
+        setToken(res.data.accessToken, res.data.refreshToken, res.data.expiresIn, res.data.refreshExpiresIn)
+        return res.data.accessToken
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
+}
+
 // request interceptor
 request.interceptors.request.use(
-  (config) => {
+  async (config) => {
     removePending(config, true) // 在一个ajax发送前执行一下取消操作
-    const token = getToken()
+    let token = getToken()
+    if (token && config.url !== '/system/admin/login/refresh-token' && config.url !== '/system/admin/login/logout' && isTokenExpiringSoon()) {
+      token = (await refreshAccessToken()) || token
+    }
     if (token) {
       config.headers['token'] = token
+      config.headers['Authorization'] = `Bearer ${token}`
     }
     config.cancelToken = new CancelToken((c) => {
       // 这里的ajax标识用：请求地址&请求方式拼接的字符串
@@ -35,7 +68,7 @@ request.interceptors.request.use(
 
 // response interceptor
 request.interceptors.response.use(
-  (response) => {
+  async (response) => {
     // 在一个ajax响应后再执行一下取消操作，把已经完成的请求从pending中移除
     removePending(
       {
@@ -44,12 +77,25 @@ request.interceptors.response.use(
       },
       false
     )
+    if (response.config.responseType === 'blob') {
+      return Promise.resolve(response)
+    }
+
     const res = response.data
     if (res.code === 200) {
       return Promise.resolve(res.data)
     }
 
     if (res.code === 301) {
+      if (!response.config._retry) {
+        response.config._retry = true
+        const token = await refreshAccessToken()
+        if (token) {
+          response.config.headers['token'] = token
+          response.config.headers['Authorization'] = `Bearer ${token}`
+          return request(response.config)
+        }
+      }
       // token过期
       removeToken()
       router.push(PATH.URL_LOGIN).then(() => {
@@ -122,6 +168,14 @@ export const postRequest = (url, data = {}) => {
  */
 export const getRequest = (url) => {
   return request({ url: url, method: 'get' })
+}
+
+export const downloadRequest = (url) => {
+  return request({ url: url, method: 'get', responseType: 'blob' })
+}
+
+export const downloadPostRequest = (url, data = {}) => {
+  return request({ url: url, data: data ? data : {}, method: 'post', responseType: 'blob' })
 }
 
 /**

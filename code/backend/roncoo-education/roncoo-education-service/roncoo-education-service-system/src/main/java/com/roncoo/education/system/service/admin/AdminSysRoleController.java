@@ -71,6 +71,13 @@ public class AdminSysRoleController {
         return biz.update(sysRoleUpdateREQ);
     }
 
+    @ApiOperation(value = "角色启停", notes = "角色启停")
+    @SysLog(value = "角色启停")
+    @RequestMapping(value = "/status", method = RequestMethod.PUT)
+    public Result<String> status(@RequestBody AdminSysRoleStatusReq req) {
+        return biz.updateStatus(req);
+    }
+
     /**
      * 角色查看接口
      */

@@ -17,6 +17,8 @@ public interface SysMenuDao {
 
     SysMenu getById(Long id);
 
+    SysMenu getByMenuCode(String menuCode);
+
     Page<SysMenu> page(int pageCurrent, int pageSize, SysMenuExample example);
 
     /**

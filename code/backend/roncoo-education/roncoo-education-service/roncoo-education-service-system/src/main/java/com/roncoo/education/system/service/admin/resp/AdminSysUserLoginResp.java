@@ -27,6 +27,21 @@ public class AdminSysUserLoginResp implements Serializable {
     @ApiModelProperty(value = "token", required = true)
     private String token;
 
+    @ApiModelProperty(value = "accessToken", required = true)
+    private String accessToken;
+
+    @ApiModelProperty(value = "refreshToken", required = true)
+    private String refreshToken;
+
+    @ApiModelProperty(value = "tokenType", required = true)
+    private String tokenType;
+
+    @ApiModelProperty(value = "expiresIn", required = true)
+    private Integer expiresIn;
+
+    @ApiModelProperty(value = "refreshExpiresIn", required = true)
+    private Integer refreshExpiresIn;
+
     @ApiModelProperty(value = "用户路由", required = true)
     private List<AdminSysUserLoginRouterResp> routerList;
 

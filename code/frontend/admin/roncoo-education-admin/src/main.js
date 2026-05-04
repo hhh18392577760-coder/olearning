@@ -21,12 +21,15 @@ async function setupInit() {
     // 用户没登录
     init()
   } else {
-    // 用户已登录
-    const res = await loginApi.getUserInfo()
-    // 创建动态路由
-    createNewRouter(res.routerList)
-    init()
-    useUserStore().login(res)
+    try {
+      // 用户已登录，通过当前用户接口恢复菜单、权限和动态路由
+      const res = await loginApi.getUserInfo()
+      createNewRouter(res.routerList || res.menus)
+      init()
+      useUserStore().login(res)
+    } catch (error) {
+      init()
+    }
   }
 }
 

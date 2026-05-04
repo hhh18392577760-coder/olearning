@@ -8,18 +8,15 @@
       <template #dropdown>
         <el-dropdown-menu>
           <el-dropdown-item>
-            <nuxt-link :to="{ name: 'account-course' }"> 我的课程 </nuxt-link>
+            <nuxt-link :to="{ name: 'account-course' }">我的课程</nuxt-link>
           </el-dropdown-item>
           <el-dropdown-item>
-            <nuxt-link :to="{ name: 'account-collect' }"> 我的收藏 </nuxt-link>
+            <nuxt-link :to="{ name: 'account-collect' }">我的收藏</nuxt-link>
           </el-dropdown-item>
           <el-dropdown-item>
-            <nuxt-link :to="{ name: 'account-order' }"> 我的订单 </nuxt-link>
+            <nuxt-link :to="{ name: 'account-user' }">个人信息</nuxt-link>
           </el-dropdown-item>
-          <el-dropdown-item>
-            <nuxt-link :to="{ name: 'account-user' }"> 个人信息 </nuxt-link>
-          </el-dropdown-item>
-          <el-dropdown-item @click="handleLogout"> 安全退出 </el-dropdown-item>
+          <el-dropdown-item @click="handleLogout">安全退出</el-dropdown-item>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
@@ -28,20 +25,23 @@
 <script setup>
   import { userApi } from '~/api/user'
   import { logout } from '~/utils/login'
+  import { getStorage, setStorage } from '~/utils/storage'
 
   const userInfo = ref(null)
   onMounted(async () => {
-    userInfo.value = await userApi.getUserInfo()
+    userInfo.value = getStorage('CurrentUser')
+    const res = await userApi.getUserInfo()
+    userInfo.value = res
+    setStorage('CurrentUser', res, 60)
   })
 
-  // 退出登录
   function handleLogout() {
-    ElMessageBox.confirm('确认退出', '退出登录', {
+    ElMessageBox.confirm('确认退出?', '退出登录', {
       confirmButtonText: '确认',
       showCancelButton: false,
       type: 'warning'
-    }).then(() => {
-      logout()
+    }).then(async () => {
+      await logout()
       location.reload()
     })
   }

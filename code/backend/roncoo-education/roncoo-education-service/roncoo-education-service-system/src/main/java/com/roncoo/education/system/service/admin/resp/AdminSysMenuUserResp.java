@@ -24,6 +24,18 @@ public class AdminSysMenuUserResp implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
+    @ApiModelProperty(value = "菜单编码")
+    private String menuCode;
+
+    @ApiModelProperty(value = "客户端类型")
+    private String clientType;
+
+    @ApiModelProperty(value = "路由名称")
+    private String routeName;
+
+    @ApiModelProperty(value = "业务状态")
+    private String status;
+
     @ApiModelProperty(value = "父ID")
     private Long parentId;
 
@@ -44,6 +56,9 @@ public class AdminSysMenuUserResp implements Serializable {
 
     @ApiModelProperty(value = "权限标识")
     private String permission;
+
+    @ApiModelProperty(value = "是否显示为菜单")
+    private Boolean isShow;
 
     private List<AdminSysMenuUserResp> children;
 }

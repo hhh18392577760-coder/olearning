@@ -25,6 +25,7 @@ public final class Constants {
     public interface RedisPre {
         String PRIVATEKEY = "private:key:";
         String ADMIN_APIS = "admin:apis:";
+        String AUTH_REFRESH = "auth:refresh:";
         /**
          * 验证码
          */

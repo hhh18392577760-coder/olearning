@@ -24,7 +24,19 @@ public class AdminSysMenuSaveReq implements Serializable {
     private Long parentId;
 
     @ApiModelProperty(value = "是否显示")
-    private String isShow;
+    private Boolean isShow;
+
+    @ApiModelProperty(value = "菜单编码")
+    private String menuCode;
+
+    @ApiModelProperty(value = "客户端类型(ADMIN/LEARNER)")
+    private String clientType;
+
+    @ApiModelProperty(value = "路由名称")
+    private String routeName;
+
+    @ApiModelProperty(value = "业务状态(ACTIVE/DISABLED)")
+    private String status;
     /**
      * 菜单类型(1目录 2菜单 3按钮)
      */

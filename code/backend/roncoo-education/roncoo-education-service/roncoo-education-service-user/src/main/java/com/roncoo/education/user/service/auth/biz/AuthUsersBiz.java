@@ -24,6 +24,8 @@ import org.springframework.util.StringUtils;
 
 import jakarta.validation.constraints.NotNull;
 
+import java.util.Collections;
+
 /**
  * AUTH-用户信息
  *
@@ -46,6 +48,15 @@ public class AuthUsersBiz extends BaseBiz {
         Users users = dao.getById(ThreadContext.userId());
         if (users != null && users.getStatusId().equals(StatusIdEnum.YES.getCode())) {
             AuthUsersResp resp = BeanUtil.copyProperties(users, AuthUsersResp.class);
+            resp.setUserId(users.getId());
+            resp.setAccount(users.getMobile());
+            resp.setRealName(users.getNickname());
+            resp.setAvatar(users.getUserHead());
+            resp.setClientType("LEARNER");
+            resp.setRoles(Collections.singletonList("LEARNER"));
+            resp.setPermissions(Collections.emptyList());
+            resp.setMenus(Collections.emptyList());
+            resp.setDataScope("SELF");
             UsersAccount usersAccount = usersAccountDao.getByUserId(users.getId());
             if (usersAccount != null) {
                 resp.setAvailableAmount(usersAccount.getAvailableAmount());

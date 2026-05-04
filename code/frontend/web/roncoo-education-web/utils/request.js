@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getToken, removeToken } from '@/utils/cookie.js'
+import { getRefreshToken, getToken, isTokenExpiringSoon, removeToken, setToken } from '@/utils/cookie.js'
 import { setStorage } from '@/utils/storage.js'
 
 // create an axios instance
@@ -9,16 +9,52 @@ const request = axios.create({
   timeout: 60000 // request timeout
 })
 
+let refreshPromise = null
+
+const refreshAccessToken = async () => {
+  if (!process.client) {
+    return null
+  }
+  const refreshToken = getRefreshToken()
+  if (!refreshToken) {
+    return null
+  }
+  if (!refreshPromise) {
+    refreshPromise = axios({
+      baseURL: '/gateway',
+      url: '/user/api/users/refresh-token',
+      method: 'post',
+      data: { refreshToken }
+    })
+      .then((response) => {
+        const res = response.data
+        if (res.code !== 200 || !res.data?.accessToken) {
+          throw response
+        }
+        setToken(res.data.accessToken, res.data.refreshToken, res.data.expiresIn, res.data.refreshExpiresIn)
+        return res.data.accessToken
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
+}
+
 // request interceptor
 request.interceptors.request.use(
-  (config) => {
+  async (config) => {
     if (config.url.indexOf('/auth') === -1) {
       return config
     }
     // 需要token的请求
-    const token = getToken()
+    let token = getToken()
+    if (token && isTokenExpiringSoon()) {
+      token = (await refreshAccessToken()) || token
+    }
     if (token) {
       config.headers['token'] = token
+      config.headers['Authorization'] = `Bearer ${token}`
       return config
     }
 
@@ -41,7 +77,7 @@ request.interceptors.request.use(
 
 // response interceptor
 request.interceptors.response.use(
-  (response) => {
+  async (response) => {
     const res = response.data
     //console.log('res', res)
     if (res.code && res.code === 200) {
@@ -50,6 +86,15 @@ request.interceptors.response.use(
     }
 
     if (res.code === 301) {
+      if (!response.config._retry) {
+        response.config._retry = true
+        const token = await refreshAccessToken()
+        if (token) {
+          response.config.headers['token'] = token
+          response.config.headers['Authorization'] = `Bearer ${token}`
+          return request(response.config)
+        }
+      }
       // token过期
       removeToken()
       return Promise.reject(response)

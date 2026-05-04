@@ -25,9 +25,10 @@
 
 <script setup>
   import { ArrowDown } from '@element-plus/icons-vue'
+  import { loginApi } from '@/api/login'
   import { useUserStore } from '@/store/modules/user'
   import { ref } from 'vue'
-  import { removeToken } from '@/utils/cookie'
+  import { getRefreshToken, getToken, removeToken } from '@/utils/cookie'
   import { ElMessageBox } from 'element-plus'
   import { useRouter } from 'vue-router'
   import { PATH } from '@/utils/constants/system'
@@ -44,9 +45,16 @@
       cancelButtonText: '取消',
       confirmButtonText: '确认'
     }).then(async () => {
-      removeToken()
-      useUserStore().logout()
-      await router.push({ path: PATH.URL_LOGIN })
+      try {
+        await loginApi.logout({
+          accessToken: getToken(),
+          refreshToken: getRefreshToken()
+        })
+      } finally {
+        removeToken()
+        useUserStore().logout()
+        await router.push({ path: PATH.URL_LOGIN })
+      }
     })
   }
 </script>

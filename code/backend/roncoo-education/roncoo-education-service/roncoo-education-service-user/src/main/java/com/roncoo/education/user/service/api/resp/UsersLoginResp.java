@@ -25,4 +25,19 @@ public class UsersLoginResp implements Serializable {
      */
     @ApiModelProperty(value = "token，有效期为1天")
     private String token;
+
+    @ApiModelProperty(value = "accessToken")
+    private String accessToken;
+
+    @ApiModelProperty(value = "refreshToken")
+    private String refreshToken;
+
+    @ApiModelProperty(value = "tokenType")
+    private String tokenType;
+
+    @ApiModelProperty(value = "expiresIn")
+    private Integer expiresIn;
+
+    @ApiModelProperty(value = "refreshExpiresIn")
+    private Integer refreshExpiresIn;
 }

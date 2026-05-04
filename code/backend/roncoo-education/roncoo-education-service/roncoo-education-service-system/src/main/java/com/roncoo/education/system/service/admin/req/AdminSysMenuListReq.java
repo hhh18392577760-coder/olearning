@@ -23,4 +23,13 @@ public class AdminSysMenuListReq implements Serializable {
     @ApiModelProperty(value = "状态", required = false)
     private Integer statusId;
 
+    @ApiModelProperty(value = "菜单编码", required = false)
+    private String menuCode;
+
+    @ApiModelProperty(value = "客户端类型", required = false)
+    private String clientType;
+
+    @ApiModelProperty(value = "业务状态", required = false)
+    private String status;
+
 }

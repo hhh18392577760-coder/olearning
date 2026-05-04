@@ -50,10 +50,9 @@ public class AdminSysMenuRoleBiz {
         if (req.getRoleId() == null) {
             return Result.error("角色ID不能为空");
         }
+        // 保存授权是全量覆盖，空集合也表示清空该角色全部菜单、按钮和接口权限。
+        dao.deleteByRoleId(req.getRoleId());
         if (CollectionUtil.isNotEmpty(req.getMenuIdList())) {
-            // 先删除该角色下所有的菜单
-            dao.deleteByRoleId(req.getRoleId());
-            // 再添加新的菜单
             for (Long menuId : req.getMenuIdList()) {
                 SysMenuRole entity = new SysMenuRole();
                 entity.setMenuId(menuId);

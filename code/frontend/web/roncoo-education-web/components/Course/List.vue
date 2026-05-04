@@ -1,5 +1,4 @@
 <template>
-  <!-- 暂没数据 -->
   <div v-if="props.list.length === 0" class="no-data">暂无数据</div>
   <el-row v-else class="zone_body" :gutter="20">
     <el-col v-for="(course, int) in props.list" :key="int" :span="6" class="zone_body_course">
@@ -7,10 +6,7 @@
         <img :src="course.courseLogo" alt="" />
         <div class="course_name" v-html="course.courseName" />
         <div class="course_desc">
-          <div v-if="course.coursePrice === 0" class="price_box">免费</div>
-          <div v-else class="price_box">
-            ￥{{ course.coursePrice }} <span style="text-decoration-line: line-through; font-size: 12px">￥{{ course.rulingPrice }}</span>
-          </div>
+          <div class="study_box">内部课程</div>
           <div class="collect">
             <course-collect :course-id="course.id" />
           </div>
@@ -70,11 +66,11 @@
           display: flex;
           justify-content: space-between;
           align-items: center;
-          .price_box {
-            font-size: 16px;
+          .study_box {
+            font-size: 14px;
             margin-top: 5px;
             margin-left: 10px;
-            color: red;
+            color: #2256f6;
           }
 
           .collect {

@@ -49,6 +49,11 @@ public class SysMenuDaoImpl implements SysMenuDao {
     }
 
     @Override
+    public SysMenu getByMenuCode(String menuCode) {
+        return this.sysMenuMapper.selectByMenuCode(menuCode);
+    }
+
+    @Override
     public Page<SysMenu> page(int pageCurrent, int pageSize, SysMenuExample example) {
         int count = this.sysMenuMapper.countByExample(example);
         pageSize = PageUtil.checkPageSize(pageSize);

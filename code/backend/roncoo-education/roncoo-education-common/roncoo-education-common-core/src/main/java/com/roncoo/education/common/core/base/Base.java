@@ -14,9 +14,9 @@ import org.slf4j.LoggerFactory;
  */
 public class Base {
 
-    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+    protected final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public void log(Object obj) {
-        log.info(JSONUtil.toJsonPrettyStr(obj));
+        logger.info(JSONUtil.toJsonPrettyStr(obj));
     }
 }

@@ -1,6 +1,7 @@
 import { cloneDeep, isEmpty } from 'lodash'
 import { defineStore } from 'pinia'
 import { removeToken } from '@/utils/cookie'
+import { filterFirstVersionMenus } from '@/utils/enterprise-scope'
 
 export const useUserStore = defineStore({
   id: 'user',
@@ -35,12 +36,15 @@ export const useUserStore = defineStore({
   actions: {
     // 登录操作
     login(data) {
-      this.mobile = data.mobile
-      this.realName = data.realName
-      this.routerList = data.routerList
-      this.menuList = data.menuList
-      this.permissionList = data.permissionList
-      this.breadcrumbMap = buildBreadcrumbMap(data.menuList)
+      const routerList = filterFirstVersionMenus(data.routerList || data.menus || [])
+      const menuList = filterFirstVersionMenus(data.menuList || data.menus || [])
+      const permissionList = data.permissionList || data.permissions || []
+      this.mobile = data.mobile || data.account || ''
+      this.realName = data.realName || data.nickname || data.account || ''
+      this.routerList = routerList
+      this.menuList = menuList
+      this.permissionList = permissionList
+      this.breadcrumbMap = buildBreadcrumbMap(menuList)
     },
 
     // logout

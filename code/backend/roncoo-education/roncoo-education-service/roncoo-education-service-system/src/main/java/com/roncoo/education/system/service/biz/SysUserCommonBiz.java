@@ -54,7 +54,10 @@ public class SysUserCommonBiz {
         if (CollectionUtil.isEmpty(sysMenus)) {
             return new ArrayList<>();
         }
-        return sysMenus;
+        return sysMenus.stream()
+                .filter(this::isAdminMenu)
+                .filter(this::isActiveMenu)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -64,7 +67,10 @@ public class SysUserCommonBiz {
      * @return
      */
     public List<AdminSysUserLoginRouterResp> routerList(List<SysMenu> menuList) {
-        menuList = menuList.stream().filter(item -> item.getMenuType().equals(MenuTypeEnum.MENU.getCode())).collect(Collectors.toList());
+        menuList = menuList.stream()
+                .filter(item -> item.getMenuType().equals(MenuTypeEnum.MENU.getCode()))
+                .filter(this::isActiveMenu)
+                .collect(Collectors.toList());
         return BeanUtil.copyProperties(menuList, AdminSysUserLoginRouterResp.class);
     }
 
@@ -91,6 +97,14 @@ public class SysUserCommonBiz {
             return respList;
         }
         return null;
+    }
+
+    private boolean isAdminMenu(SysMenu menu) {
+        return menu.getClientType() == null || "ADMIN".equals(menu.getClientType());
+    }
+
+    private boolean isActiveMenu(SysMenu menu) {
+        return "ACTIVE".equals(menu.getStatus()) || (menu.getStatus() == null && menu.getStatusId() != null && menu.getStatusId() == 1);
     }
 
 }

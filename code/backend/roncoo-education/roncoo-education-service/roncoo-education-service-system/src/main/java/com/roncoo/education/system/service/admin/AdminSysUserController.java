@@ -8,12 +8,15 @@ import com.roncoo.education.common.core.base.Result;
 import com.roncoo.education.common.base.SortReq;
 import com.roncoo.education.system.service.admin.biz.AdminSysUserBiz;
 import com.roncoo.education.system.service.admin.req.*;
+import com.roncoo.education.system.service.admin.resp.AdminSysUserImportResp;
 import com.roncoo.education.system.service.admin.resp.AdminSysUserPageResp;
 import com.roncoo.education.system.service.admin.resp.AdminSysUserViewResp;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.constraints.NotNull;
 
@@ -70,6 +73,33 @@ public class AdminSysUserController {
     @RequestMapping(value = "/edit", method = RequestMethod.PUT)
     public Result<String> update(@RequestBody AdminSysUserUpdateReq sysUserUpdateREQ) {
         return biz.update(sysUserUpdateREQ);
+    }
+
+    @ApiOperation(value = "用户启停", notes = "用户启停接口")
+    @SysLog(value = "用户启停")
+    @RequestMapping(value = "/status", method = RequestMethod.PUT)
+    public Result<String> status(@RequestBody AdminSysUserStatusReq req) {
+        return biz.updateStatus(req);
+    }
+
+    @ApiOperation(value = "用户导入模板下载", notes = "下载企业用户导入模板")
+    @GetMapping(value = "/import/template")
+    public void importTemplate(HttpServletResponse response) {
+        biz.writeImportTemplate(response);
+    }
+
+    @ApiOperation(value = "用户导入", notes = "按模板批量导入企业用户")
+    @SysLog(value = "用户导入")
+    @PostMapping(value = "/import")
+    public Result<AdminSysUserImportResp> importUsers(@RequestPart("file") MultipartFile file) {
+        return biz.importUsers(file);
+    }
+
+    @ApiOperation(value = "用户导出", notes = "按用户列表筛选条件导出企业用户")
+    @SysLog(value = "用户导出")
+    @PostMapping(value = "/export")
+    public void exportUsers(@RequestBody AdminSysUserPageReq req, HttpServletResponse response) {
+        biz.exportUsers(req, response);
     }
 
     /**

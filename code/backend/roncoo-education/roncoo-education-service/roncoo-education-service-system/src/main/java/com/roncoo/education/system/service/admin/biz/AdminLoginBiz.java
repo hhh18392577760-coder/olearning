@@ -1,11 +1,12 @@
 package com.roncoo.education.system.service.admin.biz;
 
 
+import com.roncoo.education.common.auth.AuthTokenPair;
+import com.roncoo.education.common.auth.AuthTokenService;
 import com.roncoo.education.common.cache.CacheRedis;
 import com.roncoo.education.common.core.base.Constants;
 import com.roncoo.education.common.core.base.Result;
 import com.roncoo.education.common.core.enums.StatusIdEnum;
-import com.roncoo.education.common.core.base.utils.JwtUtil;
 import com.roncoo.education.common.tools.Sha1Util;
 import com.roncoo.education.system.dao.SysUserDao;
 import com.roncoo.education.system.dao.impl.mapper.entity.SysMenu;
@@ -36,6 +37,8 @@ public class AdminLoginBiz {
     private final SysUserDao sysUserDao;
     @NotNull
     private final CacheRedis cacheRedis;
+    @NotNull
+    private final AuthTokenService authTokenService;
     @NotNull
     private final SysUserCommonBiz sysUserCommonBiz;
     @NotNull
@@ -81,10 +84,7 @@ public class AdminLoginBiz {
         AdminSysUserLoginResp resp = new AdminSysUserLoginResp();
         resp.setMobile(sysUser.getMobile());
         resp.setRealName(sysUser.getRealName());
-        resp.setToken(JwtUtil.create(sysUser.getId(), JwtUtil.DATE));
-
-        // token，放入缓存
-        cacheRedis.set(resp.getToken(), sysUser.getId(), 1, TimeUnit.DAYS);
+        fillToken(resp, authTokenService.issue(sysUser.getId()));
 
         // 列出菜单
         List<SysMenu> sysMenus = sysUserCommonBiz.listMenu(sysUser.getId());
@@ -99,6 +99,31 @@ public class AdminLoginBiz {
         cacheRedis.set(Constants.RedisPre.ADMIN_APIS.concat(sysUser.getId().toString()), apis, 1, TimeUnit.DAYS);
 
         return Result.success(resp);
+    }
+
+    public Result<AuthTokenPair> refreshToken(String refreshToken) {
+        AuthTokenPair tokenPair = authTokenService.refresh(refreshToken);
+        if (tokenPair == null) {
+            return Result.error("刷新令牌无效或已过期");
+        }
+        return Result.success(tokenPair);
+    }
+
+    public Result<String> logout(String accessToken, String refreshToken) {
+        Long userId = authTokenService.logout(accessToken, refreshToken);
+        if (userId != null) {
+            cacheRedis.delete(Constants.RedisPre.ADMIN_APIS.concat(userId.toString()));
+        }
+        return Result.success("退出成功");
+    }
+
+    private void fillToken(AdminSysUserLoginResp resp, AuthTokenPair tokenPair) {
+        resp.setToken(tokenPair.getAccessToken());
+        resp.setAccessToken(tokenPair.getAccessToken());
+        resp.setRefreshToken(tokenPair.getRefreshToken());
+        resp.setTokenType(tokenPair.getTokenType());
+        resp.setExpiresIn(tokenPair.getExpiresIn());
+        resp.setRefreshExpiresIn(tokenPair.getRefreshExpiresIn());
     }
 
 }

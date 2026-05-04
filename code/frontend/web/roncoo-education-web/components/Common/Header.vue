@@ -22,8 +22,7 @@
           <common-user />
         </div>
         <div v-else>
-          <nuxt-link :to="{ name: 'login' }"> 登录</nuxt-link>
-          <nuxt-link :to="{ name: 'register' }"> 注册</nuxt-link>
+          <nuxt-link :to="{ name: 'login' }">登录</nuxt-link>
         </div>
       </div>
     </div>
@@ -33,20 +32,17 @@
   import { indexApi } from '~/api/index.js'
   import { getStorage, setStorage } from '~/utils/storage.js'
 
-  // 网站信息
-  const info = ref({})
-  // 导航信息
-  const nav = ref([])
-  //
-  const loginStatus = ref(false)
+  const hiddenNavPaths = ['/register', '/account/order']
+  const hiddenNavKeywords = ['讲师', '订单', '支付', '注册']
 
-  // 搜索
+  const info = ref({})
+  const nav = ref([])
+  const loginStatus = ref(false)
   const pathUrl = useRoute().path
   const search = ref('')
   const activeUrl = ref(useRoute().path)
 
   onMounted(() => {
-    // 站点信息
     info.value = getStorage('WebsiteInfo')
     if (!info.value) {
       indexApi.websiteInfo().then((res) => {
@@ -55,12 +51,12 @@
       })
     }
 
-    // 导航信息
-    nav.value = getStorage('WebsiteNav')
-    if (!nav.value) {
+    nav.value = filterNav(getStorage('WebsiteNav') || [])
+    if (!nav.value.length) {
       indexApi.websiteNav().then((res) => {
-        setStorage('WebsiteNav', res, 60)
-        nav.value = res
+        const filtered = filterNav(res)
+        setStorage('WebsiteNav', filtered, 60)
+        nav.value = filtered
       })
     }
     const token = getToken()
@@ -69,7 +65,14 @@
     }
   })
 
-  // 搜索
+  function filterNav(list = []) {
+    return list.filter((item) => {
+      const url = item.navUrl || ''
+      const title = item.navTitle || ''
+      return !hiddenNavPaths.some((path) => url.startsWith(path)) && !hiddenNavKeywords.some((keyword) => title.includes(keyword))
+    })
+  }
+
   function handleSearch() {
     useRouter().push({ name: 'search', query: { kw: search.value } })
   }
@@ -108,14 +111,6 @@
       .top-nav-title {
         margin-left: 30px;
         font-size: 18px;
-      }
-
-      .top-nav-title:last-child {
-        border-radius: 10px;
-        color: #fff;
-        border-color: #46c37b;
-        background-color: #46c37b;
-        padding: 8px 10px;
       }
     }
 

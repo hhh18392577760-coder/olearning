@@ -17,6 +17,10 @@
         <result column="apis" jdbcType="VARCHAR" property="apis"/>
         <result column="permission" jdbcType="VARCHAR" property="permission"/>
         <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        <result column="menu_code" jdbcType="VARCHAR" property="menuCode"/>
+        <result column="client_type" jdbcType="VARCHAR" property="clientType"/>
+        <result column="route_name" jdbcType="VARCHAR" property="routeName"/>
+        <result column="status" jdbcType="VARCHAR" property="status"/>
     </resultMap>
     <sql id="Example_Where_Clause">
         <where>
@@ -79,7 +83,7 @@
     <sql id="Base_Column_List">
         id
         , gmt_create, gmt_modified, status_id, sort, parent_id, is_show, menu_type, menu_name,
-    menu_icon, path, component, apis, permission, remark
+    menu_icon, path, component, apis, permission, remark, menu_code, client_type, route_name, status
     </sql>
     <select id="selectByExample" parameterType="com.roncoo.education.system.dao.impl.mapper.entity.SysMenuExample" resultMap="BaseResultMap">
         select
@@ -104,6 +108,13 @@
         from sys_menu
         where id = #{id,jdbcType=BIGINT}
     </select>
+    <select id="selectByMenuCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_menu
+        where menu_code = #{menuCode,jdbcType=VARCHAR}
+        limit 1
+    </select>
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete
         from sys_menu
@@ -120,12 +131,14 @@
                               status_id, sort, parent_id,
                               is_show, menu_type, menu_name,
                               menu_icon, path, component,
-                              apis, permission, remark)
+                              apis, permission, remark,
+                              menu_code, client_type, route_name, status)
         values (#{id,jdbcType=BIGINT}, #{gmtCreate,jdbcType=TIMESTAMP}, #{gmtModified,jdbcType=TIMESTAMP},
                 #{statusId,jdbcType=TINYINT}, #{sort,jdbcType=INTEGER}, #{parentId,jdbcType=BIGINT},
                 #{isShow,jdbcType=BIT}, #{menuType,jdbcType=TINYINT}, #{menuName,jdbcType=VARCHAR},
                 #{menuIcon,jdbcType=VARCHAR}, #{path,jdbcType=VARCHAR}, #{component,jdbcType=VARCHAR},
-                #{apis,jdbcType=VARCHAR}, #{permission,jdbcType=VARCHAR}, #{remark,jdbcType=VARCHAR})
+                #{apis,jdbcType=VARCHAR}, #{permission,jdbcType=VARCHAR}, #{remark,jdbcType=VARCHAR},
+                #{menuCode,jdbcType=VARCHAR}, #{clientType,jdbcType=VARCHAR}, #{routeName,jdbcType=VARCHAR}, #{status,jdbcType=VARCHAR})
     </insert>
     <insert id="insertSelective" parameterType="com.roncoo.education.system.dao.impl.mapper.entity.SysMenu">
         insert into sys_menu
@@ -175,6 +188,18 @@
             <if test="remark != null">
                 remark,
             </if>
+            <if test="menuCode != null">
+                menu_code,
+            </if>
+            <if test="clientType != null">
+                client_type,
+            </if>
+            <if test="routeName != null">
+                route_name,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">
@@ -221,6 +246,18 @@
             </if>
             <if test="remark != null">
                 #{remark,jdbcType=VARCHAR},
+            </if>
+            <if test="menuCode != null">
+                #{menuCode,jdbcType=VARCHAR},
+            </if>
+            <if test="clientType != null">
+                #{clientType,jdbcType=VARCHAR},
+            </if>
+            <if test="routeName != null">
+                #{routeName,jdbcType=VARCHAR},
+            </if>
+            <if test="status != null">
+                #{status,jdbcType=VARCHAR},
             </if>
         </trim>
     </insert>
@@ -278,6 +315,18 @@
             <if test="record.remark != null">
                 remark = #{record.remark,jdbcType=VARCHAR},
             </if>
+            <if test="record.menuCode != null">
+                menu_code = #{record.menuCode,jdbcType=VARCHAR},
+            </if>
+            <if test="record.clientType != null">
+                client_type = #{record.clientType,jdbcType=VARCHAR},
+            </if>
+            <if test="record.routeName != null">
+                route_name = #{record.routeName,jdbcType=VARCHAR},
+            </if>
+            <if test="record.status != null">
+                status = #{record.status,jdbcType=VARCHAR},
+            </if>
         </set>
         <if test="_parameter != null">
             <include refid="Update_By_Example_Where_Clause"/>
@@ -299,7 +348,11 @@
         component = #{record.component,jdbcType=VARCHAR},
         apis = #{record.apis,jdbcType=VARCHAR},
         permission = #{record.permission,jdbcType=VARCHAR},
-        remark = #{record.remark,jdbcType=VARCHAR}
+        remark = #{record.remark,jdbcType=VARCHAR},
+        menu_code = #{record.menuCode,jdbcType=VARCHAR},
+        client_type = #{record.clientType,jdbcType=VARCHAR},
+        route_name = #{record.routeName,jdbcType=VARCHAR},
+        status = #{record.status,jdbcType=VARCHAR}
         <if test="_parameter != null">
             <include refid="Update_By_Example_Where_Clause"/>
         </if>
@@ -349,6 +402,18 @@
             <if test="remark != null">
                 remark = #{remark,jdbcType=VARCHAR},
             </if>
+            <if test="menuCode != null">
+                menu_code = #{menuCode,jdbcType=VARCHAR},
+            </if>
+            <if test="clientType != null">
+                client_type = #{clientType,jdbcType=VARCHAR},
+            </if>
+            <if test="routeName != null">
+                route_name = #{routeName,jdbcType=VARCHAR},
+            </if>
+            <if test="status != null">
+                status = #{status,jdbcType=VARCHAR},
+            </if>
         </set>
         where id = #{id,jdbcType=BIGINT}
     </update>
@@ -367,7 +432,11 @@
             component    = #{component,jdbcType=VARCHAR},
             apis         = #{apis,jdbcType=VARCHAR},
             permission   = #{permission,jdbcType=VARCHAR},
-            remark       = #{remark,jdbcType=VARCHAR}
+            remark       = #{remark,jdbcType=VARCHAR},
+            menu_code    = #{menuCode,jdbcType=VARCHAR},
+            client_type  = #{clientType,jdbcType=VARCHAR},
+            route_name   = #{routeName,jdbcType=VARCHAR},
+            status       = #{status,jdbcType=VARCHAR}
         where id = #{id,jdbcType=BIGINT}
     </update>
 </mapper>

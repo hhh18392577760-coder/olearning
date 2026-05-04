@@ -23,6 +23,8 @@ public interface SysMenuMapper {
 
     SysMenu selectByPrimaryKey(Long id);
 
+    SysMenu selectByMenuCode(@Param("menuCode") String menuCode);
+
     int updateByExampleSelective(@Param("record") SysMenu record, @Param("example") SysMenuExample example);
 
     int updateByExample(@Param("record") SysMenu record, @Param("example") SysMenuExample example);

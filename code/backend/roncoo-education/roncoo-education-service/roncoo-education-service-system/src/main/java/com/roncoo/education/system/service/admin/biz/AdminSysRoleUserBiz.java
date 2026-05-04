@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.roncoo.education.common.core.base.Result;
 import com.roncoo.education.system.dao.SysRoleDao;
 import com.roncoo.education.system.dao.SysRoleUserDao;
+import com.roncoo.education.system.dao.impl.mapper.entity.SysRole;
 import com.roncoo.education.system.dao.impl.mapper.entity.SysRoleUser;
 import com.roncoo.education.system.service.admin.req.AdminSysRoleUserListReq;
 import com.roncoo.education.system.service.admin.req.AdminSysRoleUserSaveReq;
@@ -47,6 +48,17 @@ public class AdminSysRoleUserBiz {
     public Result<String> save(AdminSysRoleUserSaveReq req) {
         if (req.getUserId() == null) {
             return Result.error("用户ID不能为空");
+        }
+        if (CollectionUtil.isNotEmpty(req.getRoleIdList())) {
+            for (Long roleId : req.getRoleIdList()) {
+                SysRole role = sysRoleDao.getById(roleId);
+                if (role == null) {
+                    return Result.error("角色不存在");
+                }
+                if (!"ACTIVE".equals(role.getStatus()) && (role.getStatusId() == null || role.getStatusId() != 1)) {
+                    return Result.error("不能分配已禁用角色");
+                }
+            }
         }
         // 先删除旧的角色
         dao.deleteByUserId(req.getUserId());

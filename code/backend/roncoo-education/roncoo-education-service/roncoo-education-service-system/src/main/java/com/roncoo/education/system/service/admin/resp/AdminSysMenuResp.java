@@ -31,6 +31,18 @@ public class AdminSysMenuResp implements Serializable {
      */
     @ApiModelProperty(value = "状态(1:正常，0:禁用)")
     private Integer statusId;
+
+    @ApiModelProperty(value = "菜单编码")
+    private String menuCode;
+
+    @ApiModelProperty(value = "客户端类型(ADMIN/LEARNER)")
+    private String clientType;
+
+    @ApiModelProperty(value = "路由名称")
+    private String routeName;
+
+    @ApiModelProperty(value = "业务状态(ACTIVE/DISABLED)")
+    private String status;
     /**
      * 排序
      */

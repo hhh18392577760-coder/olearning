@@ -7,6 +7,8 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.crypto.digest.DigestUtil;
+import com.roncoo.education.common.auth.AuthTokenPair;
+import com.roncoo.education.common.auth.AuthTokenService;
 import com.roncoo.education.common.cache.CacheRedis;
 import com.roncoo.education.common.core.base.BaseException;
 import com.roncoo.education.common.core.base.Constants;
@@ -14,7 +16,6 @@ import com.roncoo.education.common.core.base.Result;
 import com.roncoo.education.common.core.enums.LoginAuthTypeEnum;
 import com.roncoo.education.common.core.enums.LoginStatusEnum;
 import com.roncoo.education.common.core.enums.SmsPlatformEnum;
-import com.roncoo.education.common.core.base.utils.JwtUtil;
 import com.roncoo.education.common.base.BaseBiz;
 import com.roncoo.education.common.base.BaseWxBiz;
 import com.roncoo.education.common.sms.Sms;
@@ -68,6 +69,8 @@ public class ApiUsersBiz extends BaseBiz {
     private final UsersLogDao usersLogDao;
     @NotNull
     private final CacheRedis cacheRedis;
+    @NotNull
+    private final AuthTokenService authTokenService;
     @NotNull
     private final IFeignSysConfig feignSysConfig;
     @NotNull
@@ -344,6 +347,11 @@ public class ApiUsersBiz extends BaseBiz {
         UsersLoginResp loginResp = login(users.getId(), users.getMobile(), LoginStatusEnum.SUCCESS, BeanUtil.copyProperties(req, UsersLog.class));
         codeResp.setMobile(loginResp.getMobile());
         codeResp.setToken(loginResp.getToken());
+        codeResp.setAccessToken(loginResp.getAccessToken());
+        codeResp.setRefreshToken(loginResp.getRefreshToken());
+        codeResp.setTokenType(loginResp.getTokenType());
+        codeResp.setExpiresIn(loginResp.getExpiresIn());
+        codeResp.setRefreshExpiresIn(loginResp.getRefreshExpiresIn());
         return Result.success(codeResp);
     }
 
@@ -392,10 +400,31 @@ public class ApiUsersBiz extends BaseBiz {
 
         UsersLoginResp resp = new UsersLoginResp();
         resp.setMobile(mobile);
-        resp.setToken(JwtUtil.create(userId, JwtUtil.DATE));
+        fillToken(resp, authTokenService.issue(userId));
         // token，放入缓存
-        cacheRedis.set(resp.getToken(), userId, 1, TimeUnit.DAYS);
         return resp;
+    }
+
+    public Result<AuthTokenPair> refreshToken(String refreshToken) {
+        AuthTokenPair tokenPair = authTokenService.refresh(refreshToken);
+        if (tokenPair == null) {
+            return Result.error("刷新令牌无效或已过期");
+        }
+        return Result.success(tokenPair);
+    }
+
+    public Result<String> logout(String accessToken, String refreshToken) {
+        authTokenService.logout(accessToken, refreshToken);
+        return Result.success("退出成功");
+    }
+
+    private void fillToken(UsersLoginResp resp, AuthTokenPair tokenPair) {
+        resp.setToken(tokenPair.getAccessToken());
+        resp.setAccessToken(tokenPair.getAccessToken());
+        resp.setRefreshToken(tokenPair.getRefreshToken());
+        resp.setTokenType(tokenPair.getTokenType());
+        resp.setExpiresIn(tokenPair.getExpiresIn());
+        resp.setRefreshExpiresIn(tokenPair.getRefreshExpiresIn());
     }
 
     private void log(Long userId, LoginStatusEnum status, UsersLog record) {

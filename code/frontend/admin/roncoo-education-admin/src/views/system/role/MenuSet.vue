@@ -24,12 +24,7 @@
   const emit = defineEmits(['refresh'])
   const onSubmit = async () => {
     const menus = treeRef.value.getCheckedNodes().concat(treeRef.value.getHalfCheckedNodes())
-    if (menus.length > 0) {
-      menuIds.value = []
-      menus.forEach((item) => {
-        menuIds.value.push(item.id)
-      })
-    }
+    menuIds.value = menus.map((item) => item.id)
     await systemApi.sysMenuRoleSave({ roleId: roleId.value, menuIdList: menuIds.value })
     emit('refresh')
     onClose()

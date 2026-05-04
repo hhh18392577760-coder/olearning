@@ -17,6 +17,8 @@ public interface SysRoleDao {
 
     SysRole getById(Long id);
 
+    SysRole getByRoleCode(String roleCode);
+
     Page<SysRole> page(int pageCurrent, int pageSize, SysRoleExample example);
 
     List<SysRole> listByIds(List<Long> roleIdList);

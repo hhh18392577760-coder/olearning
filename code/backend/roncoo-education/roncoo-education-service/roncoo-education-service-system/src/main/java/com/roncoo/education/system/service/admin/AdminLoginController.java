@@ -1,5 +1,8 @@
 package com.roncoo.education.system.service.admin;
 
+import com.roncoo.education.common.auth.AuthTokenPair;
+import com.roncoo.education.common.auth.LogoutTokenReq;
+import com.roncoo.education.common.auth.RefreshTokenReq;
 import com.roncoo.education.common.core.base.Result;
 import com.roncoo.education.system.service.admin.biz.AdminLoginBiz;
 import com.roncoo.education.system.service.admin.req.AdminSysUserLoginReq;
@@ -29,6 +32,18 @@ public class AdminLoginController {
     @PostMapping(value = "/password")
     public Result<AdminSysUserLoginResp> login(@RequestBody @Valid AdminSysUserLoginReq req) {
         return biz.login(req);
+    }
+
+    @ApiOperation(value = "刷新Token", notes = "使用refreshToken换取新的accessToken和refreshToken")
+    @PostMapping(value = "/refresh-token")
+    public Result<AuthTokenPair> refreshToken(@RequestBody @Valid RefreshTokenReq req) {
+        return biz.refreshToken(req.getRefreshToken());
+    }
+
+    @ApiOperation(value = "退出登录", notes = "退出登录并使accessToken和refreshToken失效")
+    @PostMapping(value = "/logout")
+    public Result<String> logout(@RequestBody LogoutTokenReq req) {
+        return biz.logout(req.getAccessToken(), req.getRefreshToken());
     }
 
 }

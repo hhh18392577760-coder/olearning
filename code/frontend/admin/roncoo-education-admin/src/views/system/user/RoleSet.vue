@@ -6,8 +6,11 @@
           <el-form-item label="角色名称">
             <el-input v-model="query.roleName" clearable />
           </el-form-item>
+          <el-form-item label="角色编码">
+            <el-input v-model="query.roleCode" clearable />
+          </el-form-item>
           <el-form-item>
-            <el-button type="primary" @click="handleQuery()"> 查询</el-button>
+            <el-button type="primary" @click="handleQuery()">查询</el-button>
             <el-button @click="resetQuery()">重置</el-button>
           </el-form-item>
         </el-form>
@@ -16,6 +19,9 @@
     <el-table ref="tableRef" v-loading="page.loading" :data="page.list">
       <el-table-column type="selection" :width="50" />
       <el-table-column label="角色名称" prop="roleName" />
+      <el-table-column label="角色编码" prop="roleCode" />
+      <el-table-column label="角色类型" prop="roleType" />
+      <el-table-column label="数据范围" prop="dataScope" />
       <el-table-column label="备注" prop="remark" />
     </el-table>
     <pagination v-model:current-page="page.pageCurrent" v-model:page-size="page.pageSize" :total="page.totalCount" @pagination="handlePage" />
@@ -30,7 +36,7 @@
 
 <script setup>
   import { systemApi } from '@/api/system'
-  import { ref } from 'vue'
+  import { nextTick, ref } from 'vue'
   import useTable from '@/utils/table'
   import Pagination from '@/components/Pagination/index.vue'
   import { ElMessage } from 'element-plus'
@@ -39,50 +45,43 @@
   const emit = defineEmits(['refresh'])
   const onSubmit = async () => {
     const roles = tableRef.value.getSelectionRows()
-    if (roles.length > 0) {
-      roleIds.value = []
-      roles.forEach((item) => {
-        roleIds.value.push(item.id)
-      })
-      await systemApi.sysRoleUserSave({ userId: userId.value, roleIdList: roleIds.value })
-      ElMessage.success('设置成功')
-    }
+    roleIds.value = roles.map((item) => item.id)
+    await systemApi.sysRoleUserSave({ userId: userId.value, roleIdList: roleIds.value })
+    ElMessage.success('设置成功')
     emit('refresh')
     onClose()
   }
 
-  // 用户ID
   const userId = ref()
   const roleIds = ref([])
-  // 打开和关闭
-  const visible = ref(false) // 弹窗显示状态
-  const onOpen = (item) => {
+  const visible = ref(false)
+  const onOpen = async (item) => {
     if (item) {
       userId.value = item.id
-      systemApi.sysRoleUserList({ userId: item.id }).then((res) => {
-        roleIds.value = res
-        // 选中状态处理
-        res.forEach((item) => {
-          for (let i = 0; i < page.list.length; i++) {
-            if (item == page.list[i].id) {
-              tableRef.value.toggleRowSelection(page.list[i], true)
-            }
+      visible.value = true
+      await handlePage()
+      const res = await systemApi.sysRoleUserList({ userId: item.id })
+      roleIds.value = res
+      await nextTick()
+      res.forEach((item) => {
+        for (let i = 0; i < page.list.length; i++) {
+          if (item == page.list[i].id) {
+            tableRef.value.toggleRowSelection(page.list[i], true)
           }
-        })
+        }
       })
+    } else {
+      visible.value = true
     }
-    visible.value = true
   }
   defineExpose({ onOpen })
   const onClose = () => {
     visible.value = false
-    tableRef.value.clearSelection()
+    tableRef.value?.clearSelection()
   }
 
-  // 基础功能
   const { page, handlePage, query, handleQuery, resetQuery } = useTable({
     page: systemApi.sysRolePage
   })
+  query.statusId = 1
 </script>
-
-<style lang="scss" scoped></style>

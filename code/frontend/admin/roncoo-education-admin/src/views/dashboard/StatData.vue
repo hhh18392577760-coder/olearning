@@ -2,48 +2,30 @@
   <el-card class="info">
     <template #header>数据统计</template>
     <el-row>
-      <el-col :span="6">
-        <router-link to="/common/order">
-          <el-statistic title="今天订单数" :value="statData.todayOrder" />
-        </router-link>
+      <el-col :span="8">
+        <el-statistic title="今日学习人次" :value="statData.todayStudy || 0" />
       </el-col>
-      <el-col :span="6">
-        <router-link to="/common/order">
-          <el-statistic title="今天收入" :precision="2" :value="statData.todayMoney" :prefix="'￥'" />
-        </router-link>
+      <el-col :span="8">
+        <el-statistic title="昨日学习人次" :value="statData.yesterdayStudy || 0" />
       </el-col>
-      <el-col :span="6">
-        <router-link to="/common/order">
-          <el-statistic title="昨天订单数" :value="statData.yesterdayOrder" />
-        </router-link>
-      </el-col>
-      <el-col :span="6">
-        <router-link to="/common/order">
-          <el-statistic title="昨天收入" :precision="2" :value="statData.yesterdayMoney" :prefix="'￥'" />
-        </router-link>
+      <el-col :span="8">
+        <el-statistic title="待处理任务" :value="statData.pendingTask || 0" />
       </el-col>
     </el-row>
     <br />
     <el-row>
-      <el-col :span="6">
+      <el-col :span="8">
         <router-link to="/users/list">
           <el-statistic title="总用户数" :value="statData.userSum" />
         </router-link>
       </el-col>
-      <el-col :span="6">
+      <el-col :span="8">
         <router-link to="/course/list">
           <el-statistic title="总课程数" :value="statData.courseSum" />
         </router-link>
       </el-col>
-      <el-col :span="6">
-        <router-link to="/common/order">
-          <el-statistic title="总订单数" :value="statData.orderSum" />
-        </router-link>
-      </el-col>
-      <el-col :span="6">
-        <router-link to="/common/order">
-          <el-statistic title="总收入" :precision="2" :value="statData.orderMoney" :prefix="'￥'" />
-        </router-link>
+      <el-col :span="8">
+        <el-statistic title="总学习记录" :value="statData.studySum || 0" />
       </el-col>
     </el-row>
   </el-card>

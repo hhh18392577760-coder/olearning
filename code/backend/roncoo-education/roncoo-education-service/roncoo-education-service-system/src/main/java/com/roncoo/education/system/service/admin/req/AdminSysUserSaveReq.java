@@ -21,6 +21,30 @@ public class AdminSysUserSaveReq implements Serializable {
      */
     @ApiModelProperty(value = "手机", required = true)
     private String mobile;
+
+    @ApiModelProperty(value = "用户名，不传时默认使用手机号")
+    private String username;
+
+    @ApiModelProperty(value = "员工号，不传时默认使用手机号")
+    private String employeeNo;
+
+    @ApiModelProperty(value = "邮箱")
+    private String email;
+
+    @ApiModelProperty(value = "部门ID")
+    private Long deptId;
+
+    @ApiModelProperty(value = "岗位ID")
+    private Long postId;
+
+    @ApiModelProperty(value = "职级ID")
+    private Long gradeId;
+
+    @ApiModelProperty(value = "用户类型：EMPLOYEE、EXTERNAL_LECTURER等")
+    private String userType;
+
+    @ApiModelProperty(value = "统一状态：ACTIVE、DISABLED、LOCKED、RESIGNED、PENDING")
+    private String status;
     /**
      * 登录密码
      */

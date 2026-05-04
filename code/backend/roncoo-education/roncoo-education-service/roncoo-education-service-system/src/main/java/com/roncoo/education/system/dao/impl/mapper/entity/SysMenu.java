@@ -34,6 +34,14 @@ public class SysMenu implements Serializable {
 
     private String remark;
 
+    private String menuCode;
+
+    private String clientType;
+
+    private String routeName;
+
+    private String status;
+
     private static final long serialVersionUID = 1L;
 
     public Long getId() {
@@ -156,6 +164,38 @@ public class SysMenu implements Serializable {
         this.remark = remark == null ? null : remark.trim();
     }
 
+    public String getMenuCode() {
+        return menuCode;
+    }
+
+    public void setMenuCode(String menuCode) {
+        this.menuCode = menuCode == null ? null : menuCode.trim();
+    }
+
+    public String getClientType() {
+        return clientType;
+    }
+
+    public void setClientType(String clientType) {
+        this.clientType = clientType == null ? null : clientType.trim();
+    }
+
+    public String getRouteName() {
+        return routeName;
+    }
+
+    public void setRouteName(String routeName) {
+        this.routeName = routeName == null ? null : routeName.trim();
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status == null ? null : status.trim();
+    }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -177,6 +217,10 @@ public class SysMenu implements Serializable {
         sb.append(", apis=").append(apis);
         sb.append(", permission=").append(permission);
         sb.append(", remark=").append(remark);
+        sb.append(", menuCode=").append(menuCode);
+        sb.append(", clientType=").append(clientType);
+        sb.append(", routeName=").append(routeName);
+        sb.append(", status=").append(status);
         sb.append(", serialVersionUID=").append(serialVersionUID);
         sb.append("]");
         return sb.toString();

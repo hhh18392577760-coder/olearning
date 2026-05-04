@@ -3,6 +3,7 @@ import Layout from '@/layout/index.vue'
 import { useUserStore } from '@/store/modules/user'
 import { getToken } from '@/utils/cookie'
 import { PATH } from '@/utils/constants/system'
+import { isFirstVersionHiddenMenu } from '@/utils/enterprise-scope'
 
 // 静态路由
 const constantRoutes = [
@@ -47,7 +48,7 @@ router.beforeEach(async (to, from, next) => {
     return
   }
   if (to.matched.length === 0) {
-    next({ path: PATH.URL_404 })
+    next({ path: PATH.URL_403 })
     return
   }
   next()
@@ -58,26 +59,33 @@ export default router
 // 创建路由
 export function createNewRouter(data) {
   data = data ? data : useUserStore().routerList || []
-  const menuList = data.filter((e) => e.path)
+  const menuList = data.filter((e) => e.path && !isFirstVersionHiddenMenu(e))
   const routerList = []
   const modules = import.meta.glob('../views/**/**.vue')
   for (const e of menuList) {
+    const routeName = (e.routeName || e.menuCode || e.id).toString()
     const route = {
       path: e.path,
-      name: e.id.toString(),
+      name: routeName,
       meta: {
         // id
         id: e.id.toString(),
+        menuCode: e.menuCode,
+        routeName,
         // 组件名称
-        componentName: e.id.toString(),
+        componentName: routeName,
         // 组件标题
         title: e.menuName,
         // 组件图标
-        icon: e.menuIcon
+        icon: e.menuIcon,
+        hidden: e.isShow === false
       },
       component: {}
     }
     route.component = modules[`../views${e.component}`]
+    if (!route.component) {
+      continue
+    }
     routerList.push(route)
   }
 

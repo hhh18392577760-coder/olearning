@@ -4,10 +4,10 @@
       <div class="search_bar clearfix">
         <el-form :model="query" inline label-width="80px">
           <el-form-item>
-            <el-input v-model="query.mobile" placeholder="请输入手机号码" prefix-icon="Search" clearable />
+            <el-input v-model="query.mobile" placeholder="请输入手机号" prefix-icon="Search" clearable />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" @click="handleQuery()"> 查询</el-button>
+            <el-button type="primary" @click="handleQuery()">查询</el-button>
             <el-button @click="resetQuery()">重置</el-button>
           </el-form-item>
         </el-form>
@@ -19,14 +19,6 @@
         <template #default="scope">
           <img :alt="scope.row.nickname" :src="scope.row.userHead" style="height: 40px; width: auto; border-radius: 50%; vertical-align: middle" />
           &nbsp;{{ scope.row.nickname }}
-        </template>
-      </el-table-column>
-      <el-table-column :min-width="60" label="账户">
-        <template #default="scope">
-          <span>余额：￥{{ scope.row.usersAccountViewResp?.availableAmount }}元</span>
-          <br />
-          <span>冻结：￥{{ scope.row.usersAccountViewResp?.freezeAmount }}元</span>&nbsp;
-          <el-button v-permission="'user:record'" link @click="toUserRecord(scope.row, 'account')">查看明细</el-button>
         </template>
       </el-table-column>
       <el-table-column :min-width="40" label="注册来源" prop="remark">
@@ -42,11 +34,11 @@
       </el-table-column>
       <el-table-column :width="230" fixed="right" label="操作" prop="address">
         <template #default="scope">
-          <el-button v-permission="'user:record'" text type="primary" @click="toUserRecord(scope.row, 'order')">数据</el-button>
+          <el-button v-permission="'user:record'" text type="primary" @click="toUserRecord(scope.row, 'course')">数据</el-button>
           <el-divider direction="vertical" />
           <el-dropdown>
-            <el-button text type="primary"
-              >更多操作
+            <el-button text type="primary">
+              更多操作
               <el-icon class="el-icon--right">
                 <arrow-down />
               </el-icon>
@@ -79,19 +71,16 @@
   import EnumView from '@/components/Enum/View/index.vue'
   import UsersForm from './UsersForm.vue'
 
-  // 添加/修改
   const formRef = ref()
   const openFormModal = (item) => {
     formRef.value.onOpen(item)
   }
 
-  // 查看数据
   const router = useRouter()
   const toUserRecord = function (row, tabName) {
     router.push({ path: '/users/record', query: { userId: row.id, activeName: tabName } })
   }
 
-  // 基础功能
   const { page, handlePage, query, handleQuery, resetQuery, handleStatus } = useTable({
     page: usersApi.usersPage,
     delete: usersApi.usersDelete,

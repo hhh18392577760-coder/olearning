@@ -94,16 +94,20 @@
 
     loading.value = true
     try {
-      // 密码加密
-      loginForm.mobilePwdEncrypt = encrypt(loginForm.mobilePwd, service.value.rsaLoginPublicKey)
-      delete loginForm.mobilePwd
-      const res = await loginApi.login(loginForm)
+      const loginData = {
+        mobile: loginForm.mobile,
+        verCode: loginForm.verCode,
+        verToken: loginForm.verToken,
+        mobilePwdEncrypt: encrypt(loginForm.mobilePwd, service.value.rsaLoginPublicKey)
+      }
+      const res = await loginApi.login(loginData)
       // 存入cookie
-      setToken(res.token)
+      setToken(res.accessToken || res.token, res.refreshToken, res.expiresIn, res.refreshExpiresIn)
+      const userInfo = await loginApi.getUserInfo()
       // 更新store
-      useUserStore().login(res)
+      useUserStore().login(userInfo)
       // 初始化路由
-      createNewRouter(res.routerList)
+      createNewRouter(userInfo.routerList || userInfo.menus)
       await router.push(PATH.URL_DASHBOARD)
     } catch (error) {
       console.error(error)

@@ -23,6 +23,8 @@ public interface SysRoleMapper {
 
     SysRole selectByPrimaryKey(Long id);
 
+    SysRole selectByRoleCode(@Param("roleCode") String roleCode);
+
     int updateByExampleSelective(@Param("record") SysRole record, @Param("example") SysRoleExample example);
 
     int updateByExample(@Param("record") SysRole record, @Param("example") SysRoleExample example);

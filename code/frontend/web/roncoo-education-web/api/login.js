@@ -5,6 +5,12 @@ export const loginApi = {
   userLogin: (params = {}) => {
     return postRequest('/user/api/users/login', params)
   },
+  refreshToken: (params = {}) => {
+    return postRequest('/user/api/users/refresh-token', params)
+  },
+  logout: (params = {}) => {
+    return postRequest('/user/api/users/logout', params)
+  },
   // 微信登录
   wxLogin: (params = {}) => {
     return postRequest('/user/api/users/wx/login', params)

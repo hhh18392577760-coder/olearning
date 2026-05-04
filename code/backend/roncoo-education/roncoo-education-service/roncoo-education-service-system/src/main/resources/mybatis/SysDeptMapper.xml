@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.roncoo.education.system.dao.impl.mapper.SysDeptMapper">
+    <resultMap id="BaseResultMap" type="com.roncoo.education.system.dao.impl.mapper.entity.SysDept">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="parent_id" jdbcType="BIGINT" property="parentId"/>
+        <result column="ancestors" jdbcType="VARCHAR" property="ancestors"/>
+        <result column="dept_code" jdbcType="VARCHAR" property="deptCode"/>
+        <result column="dept_name" jdbcType="VARCHAR" property="deptName"/>
+        <result column="dept_full_name" jdbcType="VARCHAR" property="deptFullName"/>
+        <result column="leader_user_id" jdbcType="BIGINT" property="leaderUserId"/>
+        <result column="sort_no" jdbcType="INTEGER" property="sortNo"/>
+        <result column="status" jdbcType="VARCHAR" property="status"/>
+        <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt"/>
+        <result column="created_by" jdbcType="BIGINT" property="createdBy"/>
+        <result column="updated_by" jdbcType="BIGINT" property="updatedBy"/>
+        <result column="deleted" jdbcType="TINYINT" property="deleted"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, parent_id, ancestors, dept_code, dept_name, dept_full_name, leader_user_id, sort_no,
+        status, remark, created_at, updated_at, created_by, updated_by, deleted
+    </sql>
+
+    <insert id="insert" parameterType="com.roncoo.education.system.dao.impl.mapper.entity.SysDept">
+        insert into sys_dept (
+            id, parent_id, ancestors, dept_code, dept_name, dept_full_name, leader_user_id, sort_no,
+            status, remark, created_at, updated_at, created_by, updated_by, deleted
+        ) values (
+            #{id,jdbcType=BIGINT}, #{parentId,jdbcType=BIGINT}, #{ancestors,jdbcType=VARCHAR},
+            #{deptCode,jdbcType=VARCHAR}, #{deptName,jdbcType=VARCHAR}, #{deptFullName,jdbcType=VARCHAR},
+            #{leaderUserId,jdbcType=BIGINT}, #{sortNo,jdbcType=INTEGER}, #{status,jdbcType=VARCHAR},
+            #{remark,jdbcType=VARCHAR}, #{createdAt,jdbcType=TIMESTAMP}, #{updatedAt,jdbcType=TIMESTAMP},
+            #{createdBy,jdbcType=BIGINT}, #{updatedBy,jdbcType=BIGINT}, #{deleted,jdbcType=TINYINT}
+        )
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.roncoo.education.system.dao.impl.mapper.entity.SysDept">
+        update sys_dept
+        <set>
+            <if test="parentId != null">parent_id = #{parentId,jdbcType=BIGINT},</if>
+            <if test="ancestors != null">ancestors = #{ancestors,jdbcType=VARCHAR},</if>
+            <if test="deptCode != null">dept_code = #{deptCode,jdbcType=VARCHAR},</if>
+            <if test="deptName != null">dept_name = #{deptName,jdbcType=VARCHAR},</if>
+            <if test="deptFullName != null">dept_full_name = #{deptFullName,jdbcType=VARCHAR},</if>
+            <if test="leaderUserId != null">leader_user_id = #{leaderUserId,jdbcType=BIGINT},</if>
+            <if test="sortNo != null">sort_no = #{sortNo,jdbcType=INTEGER},</if>
+            <if test="status != null">status = #{status,jdbcType=VARCHAR},</if>
+            <if test="remark != null">remark = #{remark,jdbcType=VARCHAR},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt,jdbcType=TIMESTAMP},</if>
+            <if test="updatedBy != null">updated_by = #{updatedBy,jdbcType=BIGINT},</if>
+            <if test="deleted != null">deleted = #{deleted,jdbcType=TINYINT},</if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from sys_dept
+        where id = #{id,jdbcType=BIGINT} and deleted = 0
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from sys_dept
+        where deleted = 0
+        order by parent_id asc, sort_no asc, id asc
+    </select>
+
+    <select id="countByDeptCode" resultType="java.lang.Integer">
+        select count(1)
+        from sys_dept
+        where dept_code = #{deptCode,jdbcType=VARCHAR}
+          and deleted = 0
+        <if test="excludeId != null">
+          and id != #{excludeId,jdbcType=BIGINT}
+        </if>
+    </select>
+
+    <select id="countByParentId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+        select count(1)
+        from sys_dept
+        where parent_id = #{parentId,jdbcType=BIGINT}
+          and deleted = 0
+    </select>
+</mapper>
